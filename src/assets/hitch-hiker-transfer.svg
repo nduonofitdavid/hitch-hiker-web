@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="316" height="228" viewBox="0 0 316 228" role="img">
+  <title>Hitch Hiker Transfer logo</title>
+  <path id="upper-route" fill="#28536B" d="
+    M 82 0 H 148
+    C 163 0 175 12 175 27
+    C 175 42 163 54 148 54
+    H 82
+    C 66.5 54 54 66.5 54 82
+    V 120
+    C 54 134.9 41.9 147 27 147
+    C 12.1 147 0 134.9 0 120
+    V 82
+    C 0 36.7 36.7 0 82 0 Z"/>
+  <circle id="transfer-point" cx="158" cy="114" r="34" fill="#28536B"/>
+  <path id="lower-route" fill="#28536B" d="
+    M 234 228 H 168
+    C 153 228 141 216 141 201
+    C 141 186 153 174 168 174
+    H 234
+    C 249.5 174 262 161.5 262 146
+    V 108
+    C 262 93.1 274.1 81 289 81
+    C 303.9 81 316 93.1 316 108
+    V 146
+    C 316 191.3 279.3 228 234 228 Z"/>
+</svg>

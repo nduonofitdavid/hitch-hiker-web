@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #28536B;
+  --color-primary-hover: #1D4055;
+  --color-bus-route: #386C87;
+  --color-walking-route: #5A6E78;
+  --color-selected-item: #E6EEF2;
+  --color-page: #F4F6F5;
+  --color-surface: #FFFFFF;
+  --color-main-text: #192B34;
+  --color-secondary-text: #506570;
+  --color-divider: #D5DFE2;
+  --color-input-outline: #7A919D;
+  --color-map-land: #EAEFED;
+}
+
+@layer base {
+  * {font-family: sans-serif; }
+}
