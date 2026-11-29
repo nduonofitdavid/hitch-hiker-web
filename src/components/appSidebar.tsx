@@ -6,7 +6,7 @@ import ProfileMenu from "./profileMenu";
 const AppSidebar = () => (
   <aside className="relative z-40 hidden w-[92px] shrink-0 flex-col items-center border-r border-divider bg-surface py-7 tablet:flex [@media(max-height:600px)]:py-4">
     <Link to="/dashboard" className="flex flex-col items-center gap-3" aria-label="Hitch Hiker home">
-      <img src={assets.logoPlain} alt="" className="h-8 w-9" />
+      <img src={assets.logoPlain} alt="" className="brand-mark h-8 w-9" />
       <span className="text-[10px] font-semibold tracking-[-0.02em] [@media(max-height:600px)]:hidden">Hitch Hiker</span>
     </Link>
     <nav className="mt-10 grid w-full gap-3 px-2 [@media(max-height:600px)]:mt-4 [@media(max-height:600px)]:gap-1" aria-label="Main navigation">

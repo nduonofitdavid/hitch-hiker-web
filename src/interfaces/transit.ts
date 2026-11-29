@@ -25,6 +25,7 @@ export interface Place {
   place_type: string | null;
   city: string;
   country: string;
+  created_by?: string | null;
 }
 
 export interface PlaceType {
@@ -77,4 +78,12 @@ export interface StoredTrip {
   stop_longitude: number;
   itinerary: RouteBlock[];
   distance_estimated: boolean;
+}
+
+export interface UserStats {
+  no_of_trips: number;
+  distance_covered: number;
+  total_spent: number;
+  total_time: number;
+  average_time: number;
 }

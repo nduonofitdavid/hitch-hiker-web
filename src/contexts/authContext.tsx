@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import axios from "axios";
-import { getCurrentUser, login, register } from "../common/auth";
+import { addFullName as saveFullName, getCurrentUser, login, register } from "../common/auth";
 import type { AuthUser } from "../interfaces/ctxInterfaces";
 import { authContext } from "./authState";
 
@@ -10,6 +10,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const restoreRequestRef = useRef<AbortController | null>(null);
+  const sessionRevisionRef = useRef(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -36,6 +37,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const signIn = async (email: string, password: string, signal?: AbortSignal) => {
+    sessionRevisionRef.current += 1;
     restoreRequestRef.current?.abort();
     setIsLoading(false);
     const session = await login(email, password, signal);
@@ -54,7 +56,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const addFullName = async (name: string, signal?: AbortSignal) => {
+    const sessionUser = user;
+    const token = localStorage.getItem("auth_token");
+    const revision = sessionRevisionRef.current;
+    if (!sessionUser || !token) throw new Error("Please sign in again before adding your name.");
+
+    const updatedUser = await saveFullName(name, token, signal);
+    signal?.throwIfAborted();
+    if (sessionRevisionRef.current !== revision || localStorage.getItem("auth_token") !== token || updatedUser.id !== sessionUser.id) {
+      throw new Error("Your session changed. Please sign in again.");
+    }
+    setUser((currentUser) => currentUser?.id === sessionUser.id ? updatedUser : currentUser);
+  };
+
   const signOut = () => {
+    sessionRevisionRef.current += 1;
     restoreRequestRef.current?.abort();
     localStorage.removeItem("auth_token");
     setUser(null);
@@ -62,7 +79,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setShowAuthScreen(false);
   };
 
-  return <authContext.Provider value={{ showAuthScreen, setShowAuthScreen, user, isLoading, isLoggedIn: Boolean(user), signIn, signUp, signOut }}>
+  return <authContext.Provider value={{ showAuthScreen, setShowAuthScreen, user, isLoading, isLoggedIn: Boolean(user), signIn, signUp, addFullName, signOut }}>
     {children}
   </authContext.Provider>;
 };

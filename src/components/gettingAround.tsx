@@ -28,7 +28,7 @@ const GettingAround = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) =>
   return (
     <section ref={sectionRef} className="page-container relative grid grid-cols-1 gap-0 pt-[30px] pb-[35px] tablet:grid-cols-2 tablet:gap-[54px] tablet:pt-20 tablet:pb-[55px] desktop:gap-[104px] desktop:pt-[100px] desktop:pb-[72px]" aria-label="Get to know Hitch Hiker">
       <aside className="story-visual sticky top-[76px] z-3 min-w-0 self-start bg-page py-3 tablet:top-[122px] tablet:z-auto tablet:bg-transparent tablet:py-0" aria-hidden="true">
-        <div className="story-board relative flex min-h-[74px] items-center justify-between gap-3 rounded-xl bg-[#E9EFF0] px-5 py-[15px] tablet:block tablet:min-h-0 tablet:rounded-[18px] tablet:px-[22px] tablet:pt-7 tablet:pb-[22px] desktop:px-7 desktop:pt-[34px] desktop:pb-[26px]">
+        <div className="story-board relative flex min-h-[74px] items-center justify-between gap-3 rounded-xl bg-story-surface px-5 py-[15px] tablet:block tablet:min-h-0 tablet:rounded-[18px] tablet:px-[22px] tablet:pt-7 tablet:pb-[22px] desktop:px-7 desktop:pt-[34px] desktop:pb-[26px]">
           <div className="min-w-0">
             <span className="eyebrow hidden text-[9px] tracking-[0.065em] tablet:inline-flex tablet:max-w-[180px] tablet:leading-[1.7] desktop:max-w-none desktop:leading-normal">A city. A community. A way forward.</span>
             <m.h2 className="story-board-title m-0 text-[clamp(19px,5.1vw,24px)] leading-[1.1] font-semibold tracking-[-0.05em] whitespace-nowrap tablet:mt-[22px] tablet:text-[32px] tablet:whitespace-normal desktop:text-[clamp(32px,3.1vw,43px)]" key={chapter} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reducedMotion ? 0 : 0.25 }}>
@@ -36,11 +36,11 @@ const GettingAround = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) =>
             </m.h2>
           </div>
           <svg className="story-diagram -mx-[5px] -my-3 block h-[58px] max-h-[240px] w-[90px] shrink-0 tablet:mx-0 tablet:mt-[22px] tablet:mb-3 tablet:h-auto tablet:w-full" viewBox="0 0 440 300" fill="none">
-            <path d="M60 94H176Q218 94 218 136V166Q218 208 260 208H376" stroke="#CBD8DD" strokeWidth="8" strokeLinecap="round" />
-            <path d="M218 164H300Q338 164 338 126V56" stroke="#CBD8DD" strokeWidth="6" strokeLinecap="round" />
+            <path d="M60 94H176Q218 94 218 136V166Q218 208 260 208H376" stroke="var(--color-story-line)" strokeWidth="8" strokeLinecap="round" />
+            <path d="M218 164H300Q338 164 338 126V56" stroke="var(--color-story-line)" strokeWidth="6" strokeLinecap="round" />
             <m.path d="M60 94H176Q218 94 218 136V166Q218 208 260 208H376" stroke="var(--color-primary)" strokeWidth="8" strokeLinecap="round" style={{ pathLength: mainLine }} />
             <m.path d="M218 164H300Q338 164 338 126V56" stroke="var(--color-transit-accent)" strokeWidth="6" strokeLinecap="round" style={{ pathLength: communityLine }} />
-            <g fill="#E9EFF0" stroke="var(--color-primary)" strokeWidth="3">
+            <g fill="var(--color-story-surface)" stroke="var(--color-primary)" strokeWidth="3">
               <circle cx="60" cy="94" r="12" />
               <circle cx="218" cy="164" r="17" />
               <circle cx="376" cy="208" r="12" />
@@ -53,7 +53,7 @@ const GettingAround = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) =>
               <text x="338" y="32" textAnchor="middle">Share</text>
             </g>
           </svg>
-          <div className="hidden min-h-9 items-center gap-[9px] border-t border-[#CDDade] pt-[18px] text-[11px] leading-normal text-secondary-text tablet:flex"><span className="size-1.5 shrink-0 rounded-full bg-primary" />{chapters[chapter].note}</div>
+          <div className="hidden min-h-9 items-center gap-[9px] border-t border-story-divider pt-[18px] text-[11px] leading-normal text-secondary-text tablet:flex"><span className="size-1.5 shrink-0 rounded-full bg-primary" />{chapters[chapter].note}</div>
         </div>
         <span className="mt-4 hidden text-[10px] tracking-[0.02em] text-input-outline tablet:block">Made for the everyday journey.</span>
       </aside>

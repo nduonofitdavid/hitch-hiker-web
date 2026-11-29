@@ -47,7 +47,7 @@ const Landing = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void 
 
         <GettingAround onOpenFeature={onOpenFeature} />
 
-        <section className="page-container relative mb-[38px] flex flex-col items-start justify-between gap-[25px] overflow-hidden rounded-xl bg-[#E8EDE6] px-[25px] pt-8 pb-[60px] tablet:mb-[70px] tablet:flex-row tablet:items-center tablet:gap-8 tablet:rounded-2xl tablet:px-9 tablet:pt-[38px] tablet:pb-[66px] desktop:px-[52px] desktop:pt-12 desktop:pb-[75px]" aria-labelledby="planner-title">
+        <section className="page-container relative mb-[38px] flex flex-col items-start justify-between gap-[25px] overflow-hidden rounded-xl bg-cta-surface px-[25px] pt-8 pb-[60px] tablet:mb-[70px] tablet:flex-row tablet:items-center tablet:gap-8 tablet:rounded-2xl tablet:px-9 tablet:pt-[38px] tablet:pb-[66px] desktop:px-[52px] desktop:pt-12 desktop:pb-[75px]" aria-labelledby="planner-title">
           <div>
             <span className="eyebrow">Where are you headed?</span>
             <h2 className="mt-[15px] text-[clamp(28px,7.3vw,38px)] leading-[1.12] font-semibold tracking-[-0.055em] tablet:mt-[18px] tablet:text-[clamp(30px,3.7vw,46px)]" id="planner-title">

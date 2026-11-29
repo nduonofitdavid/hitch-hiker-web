@@ -1,5 +1,5 @@
 import { api, authorization } from "./api";
-import type { City, Endpoint, Place, PlaceType, PlannedTrip, StoredTrip, TransitStop } from "../interfaces/transit";
+import type { City, Endpoint, Place, PlaceType, PlannedTrip, StoredTrip, TransitStop, UserStats } from "../interfaces/transit";
 
 export { apiErrorMessage } from "./api";
 
@@ -33,6 +33,33 @@ export const listTrips = ({ offset, limit, startDate, endDate }: { offset: numbe
   return getList<StoredTrip>("/user/trips/summary", { offset, limit, start_date: start, end_date: end }, signal);
 };
 
+export interface TripHistoryCache {
+  trips: StoredTrip[];
+  nextOffset: number;
+  hasMore: boolean;
+}
+
+// The API paginates mixed trip statuses. Fill each displayed page from cached
+// batches so planned journeys cannot hide older completed journeys.
+export const listTripPage = async (history: TripHistoryCache, { tripStatus, offset, limit, ...dates }: { tripStatus: 0 | 1; offset: number; limit: number; startDate?: string; endDate?: string }, signal?: AbortSignal) => {
+  let matching = history.trips.filter((trip) => trip.trip_status === tripStatus);
+  while (matching.length < offset + limit && history.hasMore) {
+    const batch = await listTrips({ offset: history.nextOffset, limit: 100, ...dates }, signal);
+    signal?.throwIfAborted();
+    const known = new Set(history.trips.map((trip) => trip.id));
+    history.trips.push(...batch.filter((trip) => !known.has(trip.id)));
+    history.nextOffset += batch.length;
+    history.hasMore = batch.length === 100;
+    matching = history.trips.filter((trip) => trip.trip_status === tripStatus);
+  }
+  return matching.slice(offset, offset + limit);
+};
+
 export const completeTrip = async (id: string) => {
   await api.post(`/trip/complete/${encodeURIComponent(id)}`, {}, { headers: authorization() });
+};
+
+export const getUserStats = async (signal?: AbortSignal) => {
+  const { data } = await api.get<UserStats>("/user/stats", { headers: authorization(), signal });
+  return data;
 };

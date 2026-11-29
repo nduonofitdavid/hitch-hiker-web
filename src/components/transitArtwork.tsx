@@ -11,7 +11,7 @@ type TransitStopProps = {
 
 const TransitStop = ({ x, y, icon: Icon, warm = false }: TransitStopProps) => (
   <g transform={`translate(${x} ${y})`} aria-hidden="true">
-    <rect x="-19" y="-19" width="38" height="38" rx="12" fill={warm ? "#F1E4D9" : "var(--color-page)"} stroke={warm ? "var(--color-transit-accent)" : "var(--color-primary)"} strokeWidth="1.5" />
+    <rect x="-19" y="-19" width="38" height="38" rx="12" fill={warm ? "var(--color-artwork-warm)" : "var(--color-page)"} stroke={warm ? "var(--color-transit-accent)" : "var(--color-primary)"} strokeWidth="1.5" />
     <Icon x={-11} y={-11} width={22} height={22} stroke="var(--color-primary)" strokeWidth={1.6} />
   </g>
 );
@@ -33,9 +33,9 @@ const TransitArtwork = () => {
         <clipPath id={clipId}><path d={footprint} /></clipPath>
       </defs>
 
-      <path d={footprint} fill="#E9EFEC" stroke="var(--color-primary)" strokeOpacity=".08" />
+      <path d={footprint} fill="var(--color-artwork-surface)" stroke="var(--color-primary)" strokeOpacity=".08" />
       <g clipPath={`url(#${clipId})`}>
-        <g fill="#DCE5E1" fillOpacity=".8">
+        <g fill="var(--color-artwork-blocks)" fillOpacity=".8">
           <path d="M140 89L184 80L205 115L170 132L137 116Z" />
           <path d="M243 126L280 113L307 133L291 164L255 159Z" />
           <path d="M185 197L211 221L196 249L160 237L163 208Z" />
@@ -47,13 +47,13 @@ const TransitArtwork = () => {
           <path d="M263 373L294 362L315 389L294 414L262 403Z" />
           <path d="M323 425L350 410L375 430L350 450Z" />
         </g>
-        <g fill="#A1B4A1" fillOpacity=".38">
+        <g fill="var(--color-artwork-parks)" fillOpacity=".38">
           <path d="M339 132L378 120L403 145L395 175L361 184L339 162Z" />
           <path d="M119 322L146 309L176 329L173 351L146 366L126 349Z" />
           <path d="M365 355L394 345L425 365L422 398L390 413L363 391Z" />
           <path d="M224 420L244 409L262 430L249 449L229 444Z" />
         </g>
-        <g stroke="#F8FAF8" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+        <g stroke="var(--color-artwork-roads)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M111 125L156 158L197 197L240 227L289 245L339 282L380 332L437 365" />
           <path d="M151 66L168 114L195 149L233 167L284 172L333 195L379 206L463 193" />
           <path d="M92 215L140 214L184 232L219 264L256 295L302 312L346 339L385 386L403 457" />
@@ -61,7 +61,7 @@ const TransitArtwork = () => {
           <path d="M407 125L386 165L378 211L387 256L415 292L466 320" />
           <path d="M78 314L125 333L171 340L219 330L265 349L309 378L348 426" />
         </g>
-        <g stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" strokeOpacity=".85">
+        <g stroke="var(--color-artwork-roads)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" strokeOpacity=".85">
           <path d="M126 174L158 180L179 160L196 127M210 104L220 137L244 147L259 121M231 167L215 192L220 219" />
           <path d="M260 174L254 201L280 215M333 137L356 151L365 184M333 195L345 228L330 251" />
           <path d="M440 225L415 235L427 270L457 279M112 239L139 263L132 287M162 244L174 278L207 288" />
@@ -73,7 +73,7 @@ const TransitArtwork = () => {
 
       <g strokeLinecap="round" strokeLinejoin="round">
         <path d={secondaryRoute} stroke="var(--color-page)" strokeWidth="8" strokeOpacity=".9" />
-        <path d={secondaryRoute} stroke="#91AA96" strokeWidth="3.5" />
+        <path d={secondaryRoute} stroke="var(--color-artwork-route)" strokeWidth="3.5" />
         <path d={primaryRoute} stroke="var(--color-page)" strokeWidth="9" strokeOpacity=".9" />
         <path d={primaryRoute} stroke="var(--color-bus-route)" strokeWidth="4.5" />
       </g>

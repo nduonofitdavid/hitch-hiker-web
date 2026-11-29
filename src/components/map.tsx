@@ -4,6 +4,7 @@ import { loadMapEngine } from "../common/mapEngine";
 import type { LeafletMap, MapEngine } from "../common/mapEngine";
 import type { Coordinates, MapSelection, Place, RouteBlock, TransitStop } from "../interfaces/transit";
 import BusStopIcon from "./busStopIcon";
+import { useTheme } from "../hooks/useTheme";
 
 type MapProps = {
   stops?: TransitStop[];
@@ -20,6 +21,7 @@ const ABUJA: Coordinates = [9.09, 7.42];
 const featured = /kubwa|berger|jabi|wuse|gwarinpa|mabushi|nyanya|area 1/i;
 
 const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, onSelect, blocks = EMPTY_BLOCKS }: MapProps) => {
+  const { resolvedTheme } = useTheme();
   const elementRef = useRef<HTMLDivElement>(null);
   const templatesRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
@@ -92,7 +94,7 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
         const html = template.cloneNode(true) as HTMLElement;
         html.classList.toggle("is-selected", active);
         const marker = engine.marker(coordinates, {
-          icon: engine.divIcon({ html, className: "transit-map-marker", iconSize: [44, 52], iconAnchor: [22, 48], tooltipAnchor: [0, -43] }),
+          icon: engine.divIcon({ html, className: "transit-map-marker", iconSize: item.kind === "stop" ? [44, 44] : [44, 52], iconAnchor: item.kind === "stop" ? [22, 38] : [22, 48], tooltipAnchor: item.kind === "stop" ? [0, -35] : [0, -43] }),
           title: item.name, alt: item.name, keyboard: true, zIndexOffset: active ? 1000 : 0,
         });
         const label = document.createElement("span");
@@ -129,14 +131,18 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
   useEffect(() => {
     const map = mapRef.current;
     const engine = engineRef.current;
-    if (!ready || !map || !engine || !blocks.length) return;
+    if (!ready || !map || !engine || !elementRef.current || !blocks.length) return;
     const layer = engine.layerGroup().addTo(map);
     const allPoints: Coordinates[] = [];
+    const colors = getComputedStyle(elementRef.current);
+    const routeColor = colors.getPropertyValue("--map-route-color").trim();
+    const walkingColor = colors.getPropertyValue("--map-walking-color").trim();
+    const haloColor = colors.getPropertyValue("--map-route-halo").trim();
     blocks.forEach((block) => {
       if (block.route_geometry.length < 2) return;
       const walk = block.route?.transport_modes?.some((mode) => mode.toLowerCase() === "walk");
-      engine.polyline(block.route_geometry, { color: "#FFFFFF", weight: 9, opacity: 0.9 }).addTo(layer);
-      engine.polyline(block.route_geometry, { color: walk ? "#5A6E78" : "#386C87", weight: walk ? 4 : 5, dashArray: walk ? "5 8" : undefined, lineCap: "round" }).addTo(layer);
+      engine.polyline(block.route_geometry, { color: haloColor, weight: 9, opacity: 0.9 }).addTo(layer);
+      engine.polyline(block.route_geometry, { color: walk ? walkingColor : routeColor, weight: walk ? 4 : 5, dashArray: walk ? "5 8" : undefined, lineCap: "round" }).addTo(layer);
       allPoints.push(...block.route_geometry);
     });
     if (allPoints.length) {
@@ -149,7 +155,7 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
       map.fitBounds(allPoints, { paddingTopLeft: [35, 65], paddingBottomRight: [35, window.matchMedia("(max-width: 759px)").matches ? map.getSize().y * 0.5 : 35], maxZoom: 15, animate: false });
     }
     return () => { layer.clearLayers(); layer.remove(); };
-  }, [ready, blocks]);
+  }, [ready, blocks, resolvedTheme]);
 
   const locate = () => {
     if (!navigator.geolocation) { setLocationError("Location isn’t available in this browser."); return; }

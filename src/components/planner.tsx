@@ -99,8 +99,8 @@ const Planner = ({ stops, places, initialOrigin = null, initialDestination = nul
       <EndpointField label="Destination" value={destination} onChange={setDestination} stops={stops} places={places} />
       {mode === "transit" && <label className="block text-xs font-medium text-secondary-text">Prefer<select className="mt-2 min-h-11 w-full rounded-xl border border-divider bg-page px-3 text-sm text-main-text" value={preference} onChange={(event) => setPreference(Number(event.target.value) as 0 | 1)}><option value={0}>Lowest fare</option><option value={1}>Shortest time</option></select></label>}
       <p className="text-[11px] leading-relaxed text-secondary-text">Choose each stop or place from the suggestions. Finding a route adds it to your trips.</p>
-      {error && <p role="alert" className="rounded-lg bg-[#FAF2EF] p-3 text-xs leading-relaxed text-[#914A3B]">{error}</p>}
-      <button type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50" disabled={!origin || !destination || pending || locating}>{pending ? <LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> : <ArrowRight size={17} aria-hidden="true" />}{pending ? "Finding your route…" : "Find route"}</button>
+      {error && <p role="alert" className="rounded-lg bg-error-bg p-3 text-xs leading-relaxed text-error-text">{error}</p>}
+      <button type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-action px-4 text-sm font-semibold text-white hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-50" disabled={!origin || !destination || pending || locating}>{pending ? <LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> : <ArrowRight size={17} aria-hidden="true" />}{pending ? "Finding your route…" : "Find route"}</button>
     </fieldset>
   </form>;
 };

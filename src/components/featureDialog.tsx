@@ -2,21 +2,13 @@ import { useEffect, useRef } from "react";
 import { ArrowRight, X } from "lucide-react";
 
 const features = {
-  planner: {
-    title: "A better way around Abuja.",
-    description: "The trip planner is coming next. It will help you find public transport routes, compare estimated fares, and see where to board.",
-  },
-  contribute: {
-    title: "You know your city best.",
-    description: "Community route updates are coming soon. You’ll be able to suggest a new stop, report a route change, and help others get around Abuja.",
-  },
   privacy: {
     title: "Your privacy matters.",
     description: "Your name and email identify your account. A full privacy policy covering accounts and location features is on the way.",
   },
 };
 
-export type Feature = keyof typeof features | "signin" | "signup";
+export type Feature = keyof typeof features | "planner" | "contribute" | "signin" | "signup";
 
 const FeatureDialog = ({ feature, onClose }: { feature: keyof typeof features | null; onClose: () => void }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -31,7 +23,7 @@ const FeatureDialog = ({ feature, onClose }: { feature: keyof typeof features | 
   return (
     <dialog
       ref={dialogRef}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh_-_48px)] w-[calc(100%_-_32px)] max-w-[480px] overflow-y-auto rounded-[14px] border border-divider bg-page p-0 text-main-text shadow-[0_20px_80px_#192b3426] backdrop:bg-main-text/40"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh_-_48px)] w-[calc(100%_-_32px)] max-w-[480px] overflow-y-auto rounded-[14px] border border-divider bg-page p-0 text-main-text shadow-[0_20px_80px_#192b3426] backdrop:bg-black/40"
       aria-labelledby="feature-title"
       aria-describedby="feature-description"
       onClose={onClose}

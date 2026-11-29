@@ -6,6 +6,8 @@
   --breakpoint-desktop: 62.5rem;
   --color-primary: #28536B;
   --color-primary-hover: #1D4055;
+  --color-action: #28536B;
+  --color-action-hover: #1D4055;
   --color-bus-route: #386C87;
   --color-walking-route: #5A6E78;
   --color-selected-item: #E6EEF2;
@@ -17,6 +19,65 @@
   --color-input-outline: #7A919D;
   --color-map-land: #EAEFED;
   --color-transit-accent: #B98059;
+  --color-success-bg: #E9EFE8;
+  --color-success-text: #466249;
+  --color-error-bg: #FAF2EF;
+  --color-error-text: #914A3B;
+  --color-error-border: #E5D1CB;
+  --color-story-surface: #E9EFF0;
+  --color-story-line: #CBD8DD;
+  --color-story-divider: #CDDADE;
+  --color-cta-surface: #E8EDE6;
+  --color-artwork-surface: #E9EFEC;
+  --color-artwork-blocks: #DCE5E1;
+  --color-artwork-parks: #A1B4A1;
+  --color-artwork-roads: #F8FAF8;
+  --color-artwork-route: #91AA96;
+  --color-artwork-warm: #F1E4D9;
+}
+
+html[data-theme="dark"] {
+  --color-primary: #98C8DF;
+  --color-primary-hover: #BADEF0;
+  --color-action: #28536B;
+  --color-action-hover: #1D4055;
+  --color-bus-route: #80B5D0;
+  --color-walking-route: #9E9E9E;
+  --color-selected-item: #22323B;
+  --color-page: #111111;
+  --color-surface: #1B1B1B;
+  --color-main-text: #EDEDED;
+  --color-secondary-text: #B3B3B3;
+  --color-divider: #363636;
+  --color-input-outline: #939393;
+  --color-map-land: #1C1C1C;
+  --color-transit-accent: #D6A17E;
+  --color-success-bg: #243B30;
+  --color-success-text: #B0D6B8;
+  --color-error-bg: #3B2927;
+  --color-error-text: #F0B5A9;
+  --color-error-border: #6F4942;
+  --color-story-surface: #202020;
+  --color-story-line: #424242;
+  --color-story-divider: #363636;
+  --color-cta-surface: #242424;
+  --color-artwork-surface: #222222;
+  --color-artwork-blocks: #343434;
+  --color-artwork-parks: #6A977B;
+  --color-artwork-roads: #4A4A4A;
+  --color-artwork-route: #9CBEA4;
+  --color-artwork-warm: #493A30;
+}
+
+html[data-theme="dark"] .brand-mark { filter: brightness(1.8) saturate(.85); }
+
+input::placeholder, textarea::placeholder {
+  @apply font-sans text-[13px] font-normal tracking-normal text-input-outline/80;
+  opacity: 1;
+}
+
+select:has(option:checked[value=""]) {
+  @apply font-sans text-[13px] font-normal text-input-outline/80;
 }
 
 @layer base {
@@ -27,7 +88,7 @@
   button, input { font: inherit; }
   a { @apply text-inherit no-underline; }
   :focus-visible { @apply outline-3 outline-offset-5 outline-bus-route; }
-  ::selection { @apply bg-primary text-white; }
+  ::selection { @apply bg-action text-white; }
   html:has(dialog[open]) { overflow: hidden; }
 }
 
@@ -41,7 +102,7 @@
 }
 
 @utility button-primary {
-  @apply inline-flex min-h-14 items-center justify-center gap-[30px] rounded-lg bg-primary px-6 py-[15px] text-[15px] leading-[1.4] font-semibold text-surface transition-colors duration-150 hover:bg-primary-hover;
+  @apply inline-flex min-h-14 items-center justify-center gap-[30px] rounded-lg bg-action px-6 py-[15px] text-[15px] leading-[1.4] font-semibold text-white transition-colors duration-150 hover:bg-action-hover;
 }
 
 /* Short landscape viewports need a more compact sticky illustration. */
@@ -61,18 +122,26 @@
 }
 
 /* Leaflet owns the map's DOM, so marker and control styles live outside Tailwind. */
+.transit-map { --map-route-color: var(--color-bus-route); --map-walking-color: var(--color-walking-route); --map-route-halo: #FFFFFF; }
 .transit-map .leaflet-container { font-family: var(--font-sans); background: var(--color-map-land); }
 .transit-map .leaflet-control-attribution { font-size: 10px; background: var(--color-surface); color: var(--color-secondary-text); border-radius: 5px 0 0; }
 .transit-map .leaflet-control-attribution a { color: var(--color-primary); }
 .transit-map-marker { background: none; border: 0; }
-.bus-stop-sign { display: flex; width: 44px; height: 52px; flex-direction: column; align-items: center; justify-content: center; }
-.bus-stop-plate { display: grid; width: 30px; height: 31px; place-items: center; border: 2px solid white; border-radius: 7px; background: var(--color-primary); color: white; box-shadow: 0 2px 6px #192b3426; }
-.bus-stop-pole { width: 3px; height: 12px; background: var(--color-primary); }
-.bus-stop-foot { width: 11px; height: 2px; border-radius: 2px; background: var(--color-primary); }
-.bus-stop-sign.is-selected .bus-stop-plate { background: var(--color-primary-hover); box-shadow: 0 0 0 5px #28536b24, 0 2px 8px #192b3433; }
+.bus-stop-sign { display: flex; width: 44px; height: 44px; flex-direction: column; align-items: center; justify-content: center; }
+.bus-stop-plate { display: grid; width: 22px; height: 22px; place-items: center; border: 1.5px solid white; border-radius: 5px; background: var(--color-action); color: white; box-shadow: 0 2px 5px #192b3426; }
+.bus-stop-pole { width: 2px; height: 8px; background: var(--color-primary); }
+.bus-stop-foot { width: 8px; height: 2px; border-radius: 2px; background: var(--color-primary); }
+.bus-stop-sign.is-selected .bus-stop-plate { background: var(--color-action-hover); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent), 0 2px 8px #192b3433; }
 .place-map-pin, .journey-map-pin { display: grid; width: 34px; height: 34px; margin: 5px; place-items: center; border: 2px solid white; border-radius: 11px; background: var(--color-surface); color: var(--color-primary); box-shadow: 0 2px 8px #192b3426; }
-.place-map-pin.is-selected, .journey-map-pin { background: var(--color-primary); color: white; }
+.place-map-pin.is-selected, .journey-map-pin { background: var(--color-action); color: white; }
 .journey-map-pin { width: 36px; height: 36px; margin: 0; border-radius: 50%; }
-.transit-map .transit-map-label { max-width: 240px; white-space: normal; border: 1px solid var(--color-divider); border-radius: 7px; box-shadow: 0 2px 8px #192b3412; color: var(--color-main-text); font-family: var(--font-sans); font-size: 11px; font-weight: 500; }
+.transit-map .transit-map-label { max-width: 240px; white-space: normal; border: 1px solid var(--color-divider); border-radius: 7px; background: var(--color-surface); box-shadow: 0 2px 8px #192b3412; color: var(--color-main-text); font-family: var(--font-sans); font-size: 11px; font-weight: 500; }
+.transit-map .leaflet-tooltip-top::before { border-top-color: var(--color-surface); }
+.transit-map .leaflet-tooltip-bottom::before { border-bottom-color: var(--color-surface); }
+.transit-map .leaflet-tooltip-left::before { border-left-color: var(--color-surface); }
+.transit-map .leaflet-tooltip-right::before { border-right-color: var(--color-surface); }
+html[data-theme="dark"] .transit-map { --map-route-color: #2879A6; --map-walking-color: #5A6E78; }
+html[data-theme="dark"] .transit-map .leaflet-container { background: #DCE6EB; }
+html[data-theme="dark"] .transit-map .leaflet-tile-pane { filter: brightness(.92) saturate(1.1) contrast(.96); }
 .map-workspace .leaflet-bottom { bottom: var(--mobile-panel-height, 0px); }
 @media (min-width: 760px) { .map-workspace .leaflet-bottom { bottom: 0; } }

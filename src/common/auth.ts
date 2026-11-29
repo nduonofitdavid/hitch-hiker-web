@@ -21,6 +21,28 @@ export const register = async (fullName: string, email: string, password: string
   await api.post("/auth/sign-up", { full_name: fullName.trim(), email: email.trim(), password }, { signal });
 };
 
+export const addFullName = async (name: string, token: string, signal?: AbortSignal): Promise<AuthUser> => {
+  const fullName = name.trim();
+  if (!fullName || fullName.length > 255) throw new Error("Enter a full name between 1 and 255 characters.");
+  const { data } = await api.post<AuthUser>("/user/profile/add-fullname", undefined, {
+    params: { name: fullName },
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+  // This endpoint returns the user model; retain only public account details.
+  return { id: data.id, full_name: data.full_name, email: data.email };
+};
+
+export const requestPasswordRecovery = async (email: string, signal?: AbortSignal) => {
+  const { data } = await api.post<{ message: string }>(`/auth/password-recovery/${encodeURIComponent(email.trim())}`, undefined, { signal });
+  return data;
+};
+
+export const resetPassword = async (token: string, newPassword: string, signal?: AbortSignal) => {
+  const { data } = await api.post<{ message: string }>("/auth/reset-password/", { token, new_password: newPassword }, { signal });
+  return data;
+};
+
 export const authErrorMessage = (error: unknown) => {
   if (axios.isAxiosError(error)) {
     if (!error.response) return "We couldn’t reach the server. Check your connection and try again.";
