@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: "Instrument Sans", sans-serif;
+  --breakpoint-tablet: 47.5rem;
+  --breakpoint-desktop: 62.5rem;
   --color-primary: #28536B;
   --color-primary-hover: #1D4055;
   --color-bus-route: #386C87;
@@ -13,8 +16,63 @@
   --color-divider: #D5DFE2;
   --color-input-outline: #7A919D;
   --color-map-land: #EAEFED;
+  --color-transit-accent: #B98059;
 }
 
 @layer base {
-  * {font-family: sans-serif; }
+  html { @apply scroll-smooth scroll-pt-[190px] tablet:scroll-pt-[110px] motion-reduce:scroll-auto; }
+  body { @apply m-0 bg-page font-sans text-main-text antialiased; }
+  button, a { @apply touch-manipulation; -webkit-tap-highlight-color: transparent; }
+  button { @apply cursor-pointer; }
+  button, input { font: inherit; }
+  a { @apply text-inherit no-underline; }
+  :focus-visible { @apply outline-3 outline-offset-5 outline-bus-route; }
+  ::selection { @apply bg-primary text-white; }
+  html:has(dialog[open]) { overflow: hidden; }
 }
+
+/* Shared Tailwind utilities used across the landing page. */
+@utility page-container {
+  @apply mx-auto w-[calc(100%_-_40px)] max-w-[1160px] tablet:w-[calc(100%_-_64px)] desktop:w-[calc(100%_-_96px)];
+}
+
+@utility eyebrow {
+  @apply inline-flex items-center gap-[9px] text-[11px] font-medium tracking-[0.085em] text-secondary-text uppercase;
+}
+
+@utility button-primary {
+  @apply inline-flex min-h-14 items-center justify-center gap-[30px] rounded-lg bg-primary px-6 py-[15px] text-[15px] leading-[1.4] font-semibold text-surface transition-colors duration-150 hover:bg-primary-hover;
+}
+
+/* Short landscape viewports need a more compact sticky illustration. */
+@media (min-width: 761px) and (max-height: 700px) {
+  .story-visual { top: 108px; }
+  .story-board { padding: 24px; }
+  .story-board-title { margin-top: 16px; font-size: 32px; }
+  .story-diagram { max-height: 160px; margin-block: 14px; }
+}
+
+/* Motion's SVG drawing styles need an explicit reduced-motion fallback. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .story-section { transform: none !important; }
+  .story-diagram path { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+  .story-diagram circle { opacity: 1 !important; }
+}
+
+/* Leaflet owns the map's DOM, so marker and control styles live outside Tailwind. */
+.transit-map .leaflet-container { font-family: var(--font-sans); background: var(--color-map-land); }
+.transit-map .leaflet-control-attribution { font-size: 10px; background: var(--color-surface); color: var(--color-secondary-text); border-radius: 5px 0 0; }
+.transit-map .leaflet-control-attribution a { color: var(--color-primary); }
+.transit-map-marker { background: none; border: 0; }
+.bus-stop-sign { display: flex; width: 44px; height: 52px; flex-direction: column; align-items: center; justify-content: center; }
+.bus-stop-plate { display: grid; width: 30px; height: 31px; place-items: center; border: 2px solid white; border-radius: 7px; background: var(--color-primary); color: white; box-shadow: 0 2px 6px #192b3426; }
+.bus-stop-pole { width: 3px; height: 12px; background: var(--color-primary); }
+.bus-stop-foot { width: 11px; height: 2px; border-radius: 2px; background: var(--color-primary); }
+.bus-stop-sign.is-selected .bus-stop-plate { background: var(--color-primary-hover); box-shadow: 0 0 0 5px #28536b24, 0 2px 8px #192b3433; }
+.place-map-pin, .journey-map-pin { display: grid; width: 34px; height: 34px; margin: 5px; place-items: center; border: 2px solid white; border-radius: 11px; background: var(--color-surface); color: var(--color-primary); box-shadow: 0 2px 8px #192b3426; }
+.place-map-pin.is-selected, .journey-map-pin { background: var(--color-primary); color: white; }
+.journey-map-pin { width: 36px; height: 36px; margin: 0; border-radius: 50%; }
+.transit-map .transit-map-label { max-width: 240px; white-space: normal; border: 1px solid var(--color-divider); border-radius: 7px; box-shadow: 0 2px 8px #192b3412; color: var(--color-main-text); font-family: var(--font-sans); font-size: 11px; font-weight: 500; }
+.map-workspace .leaflet-bottom { bottom: var(--mobile-panel-height, 0px); }
+@media (min-width: 760px) { .map-workspace .leaflet-bottom { bottom: 0; } }

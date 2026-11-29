@@ -1,5 +1,1 @@
-const DashBoard = () => {
-  return <div>Dashboard</div>
-}
-
-export default DashBoard;
+export { default } from "./home";

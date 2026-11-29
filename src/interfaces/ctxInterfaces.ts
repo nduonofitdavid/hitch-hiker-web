@@ -1,8 +1,16 @@
+export interface AuthUser {
+  id: string;
+  full_name: string | null;
+  email: string;
+}
+
 export interface authCTX {
   showAuthScreen: boolean;
   setShowAuthScreen: React.Dispatch<React.SetStateAction<boolean>>;
+  user: AuthUser | null;
+  isLoading: boolean;
   isLoggedIn: boolean;
-  setIsLoggedIn: React.Dispatch<React.SetStateAction<boolean>>;
-  authenticatedUsername: string;
-  setAuthenticatedUsername: React.Dispatch<React.SetStateAction<string>>;
+  signIn: (email: string, password: string, signal?: AbortSignal) => Promise<void>;
+  signUp: (fullName: string, email: string, password: string, signal?: AbortSignal) => Promise<void>;
+  signOut: () => void;
 }

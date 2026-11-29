@@ -1,24 +1,18 @@
 import useAuth from "../hooks/useAuth";
-import toast from "react-hot-toast";
-import { lookInSession } from "../common/session";
 import { useEffect } from "react";
-import { useNavigate } from "react-router";
+import type { ReactNode } from "react";
+import { Navigate, useLocation } from "react-router";
 
-const DashboardRoute = ({children}: any) => {
-  const token = lookInSession("auth_token");
-  const { setShowAuthScreen } = useAuth();
-  const navigate = useNavigate();
+const DashboardRoute = ({ children }: { children: ReactNode }) => {
+  const { user, isLoading, setShowAuthScreen } = useAuth();
+  const location = useLocation();
 
   useEffect(() => {
-    if (!token) {
-      toast.error("Sorry, you need to be logged in first");
-      document.body.style.overflow = "hidden";
-      setShowAuthScreen(true);
-      scrollTo(0,0);
-      navigate("/");
-    }
-  }, [])
-  return children;
-}
+    if (!isLoading && !user) setShowAuthScreen(true);
+  }, [user, isLoading, setShowAuthScreen]);
+
+  if (isLoading) return <main className="grid min-h-screen place-items-center text-sm text-secondary-text" role="status">Loading your account…</main>;
+  return user ? children : <Navigate to="/" replace state={{ returnTo: location.pathname }} />;
+};
 
 export default DashboardRoute;

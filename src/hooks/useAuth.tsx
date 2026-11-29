@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { authContext } from "../contexts/authContext";
+import { authContext } from "../contexts/authState";
 import type { authCTX } from "../interfaces/ctxInterfaces";
 
 const useAuth = (): authCTX => {
