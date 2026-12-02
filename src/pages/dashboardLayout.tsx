@@ -1,5 +1,6 @@
 import { Link, Outlet } from "react-router";
 import { Suspense } from "react";
+import type { ReactNode } from "react";
 import { domAnimation, LazyMotion, MotionConfig } from "motion/react";
 import { assets } from "../assets/assets";
 import AppSidebar from "../components/appSidebar";
@@ -7,7 +8,7 @@ import DashNav from "../components/dashnav";
 import ProfileMenu from "../components/profileMenu";
 import { CatalogueProvider } from "../contexts/catalogueContext";
 
-const DashboardLayout = () => {
+const DashboardLayout = ({ children }: { children?: ReactNode }) => {
   return (
     <LazyMotion features={domAnimation}><MotionConfig reducedMotion="user"><CatalogueProvider>
       <div className="flex h-dvh min-h-0 overflow-hidden bg-page">
@@ -18,7 +19,7 @@ const DashboardLayout = () => {
             <Link to="/dashboard" className="flex items-center gap-2.5 text-lg font-semibold tracking-[-0.04em]" aria-label="Hitch Hiker home"><img src={assets.logoPlain} className="brand-mark h-6 w-7" alt="" />Hitch Hiker</Link>
             <ProfileMenu />
           </header>
-          <main id="main-content" className="relative isolate min-h-0 min-w-0 flex-1 overflow-hidden"><Suspense fallback={<div className="grid h-full place-items-center text-sm text-secondary-text" role="status">Opening your workspace…</div>}><Outlet /></Suspense></main>
+          <main id="main-content" className="relative isolate min-h-0 min-w-0 flex-1 overflow-hidden"><Suspense fallback={<div className="grid h-full place-items-center text-sm text-secondary-text" role="status">Opening your workspace…</div>}>{children ?? <Outlet />}</Suspense></main>
           <DashNav />
         </div>
       </div>

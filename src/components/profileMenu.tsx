@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { HandHelping, LayoutDashboard, LogOut, Pencil, Settings, UserRound } from "lucide-react";
+import { HandHelping, LayoutDashboard, LogOut, Pencil, Settings, ShieldCheck, UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import useAuth from "../hooks/useAuth";
 
@@ -57,6 +57,7 @@ const ProfileMenu = ({ placement = "header" }: { placement?: "header" | "sidebar
           <Link ref={firstLinkRef} to="/dashboard" className={itemClass} onClick={() => setIsOpen(false)}><LayoutDashboard size={17} strokeWidth={1.6} aria-hidden="true" />Go to dashboard</Link>
           <Link to="/dashboard/settings" className={itemClass} onClick={() => setIsOpen(false)}><Settings size={17} strokeWidth={1.6} aria-hidden="true" />Settings</Link>
           <Link to="/dashboard/contribute" className={itemClass} onClick={() => setIsOpen(false)}><HandHelping size={17} strokeWidth={1.6} aria-hidden="true" />Contribute</Link>
+          {user.is_superuser === true && <Link to="/admin" className={itemClass} onClick={() => setIsOpen(false)}><ShieldCheck size={17} strokeWidth={1.6} aria-hidden="true" />Administration</Link>}
         </nav>
         <div className="mt-1 border-t border-divider/70 pt-1">
           <button className={itemClass} onClick={() => { setIsOpen(false); signOut(); navigate("/"); }}><LogOut size={17} strokeWidth={1.6} aria-hidden="true" />Log out</button>

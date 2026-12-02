@@ -2,6 +2,7 @@ export interface AuthUser {
   id: string;
   full_name: string | null;
   email: string;
+  is_superuser: boolean;
 }
 
 export interface authCTX {

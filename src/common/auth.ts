@@ -10,6 +10,13 @@ export const getCurrentUser = async (token: string, signal?: AbortSignal) => {
   return data;
 };
 
+export const verifyAdmin = async (token: string, signal?: AbortSignal) => {
+  const { data } = await api.post<AuthUser>("/auth/login/test-token-admin", {}, {
+    headers: { Authorization: `Bearer ${token}` }, signal,
+  });
+  return data;
+};
+
 export const login = async (email: string, password: string, signal?: AbortSignal) => {
   const form = new URLSearchParams({ username: email.trim(), password });
   const { data } = await api.post<{ access_token: string }>("/auth/login/access-token", form, { signal });
@@ -30,7 +37,7 @@ export const addFullName = async (name: string, token: string, signal?: AbortSig
     signal,
   });
   // This endpoint returns the user model; retain only public account details.
-  return { id: data.id, full_name: data.full_name, email: data.email };
+  return { id: data.id, full_name: data.full_name, email: data.email, is_superuser: data.is_superuser === true };
 };
 
 export const requestPasswordRecovery = async (email: string, signal?: AbortSignal) => {

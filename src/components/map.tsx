@@ -86,10 +86,12 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
         if (!map.getBounds().contains(coordinates)) return;
         const point = map.latLngToContainerPoint(coordinates);
         const cell = `${Math.floor(point.x / 48)}:${Math.floor(point.y / 52)}`;
+        
         if (cells.has(cell) && selected?.id !== item.id) return;
         cells.add(cell);
         const active = selected?.id === item.id && selected.kind === item.kind;
         const template = templatesRef.current?.querySelector(item.kind === "stop" ? ".bus-stop-sign" : ".place-map-pin");
+        
         if (!template) return;
         const html = template.cloneNode(true) as HTMLElement;
         html.classList.toggle("is-selected", active);
@@ -97,6 +99,7 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
           icon: engine.divIcon({ html, className: "transit-map-marker", iconSize: item.kind === "stop" ? [44, 44] : [44, 52], iconAnchor: item.kind === "stop" ? [22, 38] : [22, 48], tooltipAnchor: item.kind === "stop" ? [0, -35] : [0, -43] }),
           title: item.name, alt: item.name, keyboard: true, zIndexOffset: active ? 1000 : 0,
         });
+        
         const label = document.createElement("span");
         label.textContent = item.name;
         marker.bindTooltip(label, { direction: "top", permanent: active, className: "transit-map-label" });
@@ -104,6 +107,7 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
         marker.addTo(layer);
       });
     };
+    
     draw();
     map.on("moveend zoomend", draw);
     return () => { map.off("moveend zoomend", draw); layer.clearLayers(); layer.remove(); };
@@ -120,8 +124,10 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
     const map = mapRef.current;
     if (!ready || !map || !selected) { selectionRef.current = null; return; }
     const key = `${selected.kind}:${selected.id}`;
+    
     if (selectionRef.current === key) return;
     const item = (selected.kind === "stop" ? stops : places).find((candidate) => candidate.id === selected.id);
+    
     if (!item) return;
     map.setView([item.latitude, item.longitude], Math.max(map.getZoom(), 15), { animate: false });
     if (window.matchMedia("(max-width: 759px)").matches) map.panBy([0, map.getSize().y * 0.18], { animate: false });
@@ -131,6 +137,7 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
   useEffect(() => {
     const map = mapRef.current;
     const engine = engineRef.current;
+    
     if (!ready || !map || !engine || !elementRef.current || !blocks.length) return;
     const layer = engine.layerGroup().addTo(map);
     const allPoints: Coordinates[] = [];

@@ -19,19 +19,30 @@ const Places = lazy(() => import("./pages/places"));
 const Profile = lazy(() => import("./pages/profile"));
 const Contribute = lazy(() => import("./pages/contribute"));
 const ResetPassword = lazy(() => import("./pages/resetPassword"));
+const Unauthorized = lazy(() => import("./pages/unauthorized"));
+const NotFound = lazy(() => import("./pages/notfound"));
 
 // admin
 import AdminRoute from "./components/admin/adminRoute";
-import AdminLayout from "./pages/admin/adminLayout";
-import AdminDashboard from "./pages/admin/adminDashboard";
+const AdminLayout = lazy(() => import("./pages/admin/adminLayout"));
+const AdminDashboard = lazy(() => import("./pages/admin/adminDashboard"));
+const AdminModeration = lazy(() => import("./pages/admin/adminModeration"));
+const AdminCatalogue = lazy(() => import("./pages/admin/adminCatalogue"));
+const AdminActivity = lazy(() => import("./pages/admin/adminActivity"));
 
+const AccountError = ({ unauthorized = false }: { unauthorized?: boolean }) => {
+  const { user, isLoading } = useAuth();
+  const Page = unauthorized ? Unauthorized : NotFound;
+  if (isLoading) return <main className="grid min-h-dvh place-items-center text-sm text-secondary-text" role="status">Loading your account…</main>;
+  return <Suspense fallback={<div className="grid min-h-dvh place-items-center text-sm text-secondary-text" role="status">Opening this page…</div>}>{user ? <DashboardLayout><Page embedded /></DashboardLayout> : <main id="main-content"><Page /></main>}</Suspense>;
+};
 
 const App = () => {
   const location = useLocation();
   const pathname = location.pathname;
   const navigate = useNavigate();
-  const isDashboard = pathname.startsWith("/dashboard");
-  const isAdminRoute = pathname.startsWith("/admin");
+  const isDashboard = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
   const [feature, setFeature] = useState<Feature | null>(null);
   const [destinationAfterAuth, setDestinationAfterAuth] = useState<"planner" | "contribute" | null>(null);
   const { user, showAuthScreen, setShowAuthScreen } = useAuth();
@@ -67,10 +78,12 @@ const App = () => {
   return (
     <>
       <Toaster />
-      {!isAdminRoute && !isDashboard && <Nav onOpenFeature={openFeature} />}
+      {!isAdminRoute && !isDashboard && (pathname === "/" || pathname === "/reset-password" || !user) && <Nav onOpenFeature={openFeature} />}
       <Routes>
         <Route path="/" element={<Landing onOpenFeature={openFeature} />} />
         <Route path="/reset-password" element={<Suspense fallback={<div className="grid min-h-dvh place-items-center text-sm text-secondary-text" role="status">Opening password reset…</div>}><ResetPassword /></Suspense>} />
+        <Route path="/unauthorized" element={<AccountError unauthorized />} />
+        <Route path="/notfound" element={<AccountError />} />
         <Route path="/dashboard/" element={
           <DashboardRoute>
             <Suspense fallback={<div className="grid min-h-dvh place-items-center text-sm text-secondary-text" role="status">Opening your workspace…</div>}><DashboardLayout /></Suspense>
@@ -81,14 +94,20 @@ const App = () => {
           <Route path="places" element={<Places />} />
           <Route path="settings" element={<Profile />} />
           <Route path="contribute" element={<Contribute />} />
+          <Route path="*" element={<NotFound embedded />} />
         </Route>
         <Route path = "/admin/" element={
           <AdminRoute>
-            <AdminLayout />
+            <Suspense fallback={<div className="grid min-h-dvh place-items-center text-sm text-secondary-text" role="status">Opening administration…</div>}><AdminLayout /></Suspense>
           </AdminRoute>
         }>
           <Route index element={<AdminDashboard />} />
+          <Route path="reviews" element={<AdminModeration />} />
+          <Route path="catalogue" element={<AdminCatalogue />} />
+          <Route path="activity" element={<AdminActivity />} />
+          <Route path="*" element={<NotFound embedded />} />
         </Route>
+        <Route path="*" element={<AccountError />} />
       </Routes>
       <FeatureDialog feature={!showAuthScreen && feature === "privacy" ? feature : null} onClose={() => setFeature(null)} />
       {showAuthScreen && <SignIn key={authMode} mode={authMode} onClose={closeAuth} onSuccess={finishAuth} onChangeMode={setFeature} />}
