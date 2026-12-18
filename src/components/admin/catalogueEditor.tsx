@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { AlertCircle, LoaderCircle, X } from "lucide-react";
+import StopSearchField from "./stopSearchField";
 import { apiErrorMessage } from "../../common/api";
 import { saveAdminLookup, saveAdminPlace, saveAdminRoute, saveAdminStop } from "../../common/adminCatalogue";
 import type { AdminPlace, AdminRoute, AdminStop, CatalogueItem, CatalogueLookups, LookupItem, LookupKind } from "../../interfaces/adminCatalogue";
@@ -11,11 +12,6 @@ export interface CatalogueEditorProps {
   item?: CatalogueItem | LookupItem;
   byReference?: boolean;
   lookups: CatalogueLookups;
-  stops: AdminStop[];
-  moreStops: boolean;
-  stopsLoading: boolean;
-  stopsError: string;
-  onLoadStops: () => void;
   onClose: () => void;
   onSaved: (item: CatalogueItem | LookupItem) => void;
 }
@@ -24,20 +20,7 @@ const uuidPattern = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}
 const names: Record<EditorKind, string> = { stops: "stop", routes: "route", places: "place", countries: "country", cities: "city", modes: "transport mode", types: "place type" };
 const Field = ({ label, children }: { label: string; children: ReactNode }) => <label className="block min-w-0 text-xs font-medium text-secondary-text">{label}{children}</label>;
 
-const StopField = ({ label, name, value, stops, disabled }: { label: string; name: string; value: string; stops: AdminStop[]; disabled: boolean }) => {
-  const [useReference, setUseReference] = useState(Boolean(value && !stops.some((stop) => stop.id === value)));
-  const [selected, setSelected] = useState(value);
-  return <div className="min-w-0">
-    <Field label={label}>{useReference ? <input name={name} className={`${inputClass} font-mono text-xs`} defaultValue={value} required pattern={uuidPattern} placeholder="Stop reference (UUID)" disabled={disabled} /> : <select name={name} className={inputClass} value={selected} onChange={(event) => setSelected(event.target.value)} required disabled={disabled}>
-      <option value="">Choose a stop</option>
-      {value && !stops.some((stop) => stop.id === value) && <option value={value}>{value}</option>}
-      {stops.map((stop) => <option value={stop.id} key={stop.id}>{stop.name} · {stop.latitude.toFixed(4)}, {stop.longitude.toFixed(4)}</option>)}
-    </select>}</Field>
-    <button type="button" className="mt-1 min-h-9 text-[11px] text-primary underline-offset-4 hover:underline disabled:opacity-50" disabled={disabled} onClick={() => setUseReference((current) => !current)}>{useReference ? "Choose from loaded stops" : "Enter a stop reference instead"}</button>
-  </div>;
-};
-
-const CatalogueEditor = ({ kind, item, byReference = false, lookups, stops, moreStops, stopsLoading, stopsError, onLoadStops, onClose, onSaved }: CatalogueEditorProps) => {
+const CatalogueEditor = ({ kind, item, byReference = false, lookups, onClose, onSaved }: CatalogueEditorProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const requestRef = useRef<AbortController | null>(null);
   const busyRef = useRef(false);
@@ -74,6 +57,7 @@ const CatalogueEditor = ({ kind, item, byReference = false, lookups, stops, more
       const control = form.elements.namedItem("name") as HTMLInputElement;
       control.setCustomValidity("Enter a name."); control.reportValidity(); return;
     }
+    if (kind === "routes" && (!text("start") || !text("end"))) { setError("Select both stops from the search results."); return; }
     if (kind === "routes" && text("start") === text("end")) { setError("Choose two different stops for this route."); return; }
     if (kind === "routes" && !modeIds.length) { setError("Select at least one transport mode."); return; }
     if ((kind === "places" || kind === "types") && text("description").length < (kind === "types" ? 25 : 50)) {
@@ -125,8 +109,7 @@ const CatalogueEditor = ({ kind, item, byReference = false, lookups, stops, more
         {(kind === "places" || kind === "types") && <Field label={`Description (${kind === "types" ? "25–128" : "50–256"} characters)`}><textarea name="description" defaultValue={lookup && "description" in lookup && typeof lookup.description === "string" ? lookup.description : ""} required minLength={kind === "types" ? 25 : 50} maxLength={kind === "types" ? 128 : 256} placeholder="A useful description for people exploring the city" rows={3} className={`${inputClass} resize-y py-3`} onInput={(event) => event.currentTarget.setCustomValidity("")} /></Field>}
         {kind === "places" && <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" name="is_active" defaultChecked={place?.is_active ?? true} className="size-4 accent-action" /><span>Available to travellers</span></label>}
         {kind === "routes" && <>
-          <div className="grid gap-2 tablet:grid-cols-2 tablet:gap-4"><StopField label="From stop" name="start" value={route?.start ?? ""} stops={stops} disabled={pending} /><StopField label="To stop" name="end" value={route?.end ?? ""} stops={stops} disabled={pending} /></div>
-          {(moreStops || stopsError || stopsLoading) && <div className="rounded-lg border border-divider px-3 py-2 text-xs text-secondary-text">{stopsError && <p role="alert" className="mb-2 text-error-text">{stopsError}</p>}<button type="button" onClick={onLoadStops} disabled={stopsLoading} className="inline-flex min-h-9 items-center gap-2 font-medium text-primary disabled:opacity-60">{stopsLoading && <LoaderCircle size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}{stopsLoading ? "Loading stops…" : stopsError ? "Try loading stops again" : "Load more stop options"}</button></div>}
+          <div className="grid gap-4 tablet:grid-cols-2"><StopSearchField label="From stop" name="start" defaultValue={route?.start} disabled={pending} /><StopSearchField label="To stop" name="end" defaultValue={route?.end} disabled={pending} /></div>
           <div className="grid grid-cols-2 gap-3"><Field label="Travel time (minutes)"><input name="time" type="number" required min={0.01} step="any" defaultValue={route?.time} placeholder="25" className={inputClass} /></Field><Field label="Fare (NGN)"><input name="price" type="number" required min={0} max={999999999999.99} step="0.01" defaultValue={route?.price} placeholder="500" className={inputClass} /></Field></div>
           <fieldset><legend className="text-xs font-medium text-secondary-text">Transport modes · choose at least one</legend><div className="mt-2 flex flex-wrap gap-2">{[...lookups.modes, ...(route?.transport_modes.filter((mode) => !lookups.modes.some((entry) => entry.id === mode.id)) ?? [])].map((mode) => <label key={mode.id} className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs ${modeIds.includes(mode.id) ? "border-primary/40 bg-selected-item text-primary" : "border-divider"}`}><input type="checkbox" checked={modeIds.includes(mode.id)} onChange={(event) => setModeIds((current) => event.target.checked ? [...current, mode.id] : current.filter((id) => id !== mode.id))} className="size-3.5 accent-action" />{mode.name}</label>)}</div>{!lookups.modes.length && <p className="mt-2 text-xs text-secondary-text">Add a transport mode in Catalogue → Lookups first.</p>}</fieldset>
         </>}

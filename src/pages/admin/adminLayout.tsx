@@ -13,12 +13,13 @@ const AdminLayout = () => {
   const location = useLocation();
   const { signOut } = useAuth();
   const section = location.pathname.split("/")[2];
-  const title = ({ reviews: "Reviews", catalogue: "Catalogue", activity: "Activity" } as Record<string, string>)[section] ?? "Overview";
+  const title = location.pathname.endsWith("/walking-segments") ? "Walking transfers" : ({ reviews: "Reviews", catalogue: "Catalogue", activity: "Activity" } as Record<string, string>)[section] ?? "Overview";
 
   useLayoutEffect(() => {
     let active = true;
     const interceptor = api.interceptors.response.use((response) => response, (error: unknown) => {
-      if (active && axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)) {
+      const token = localStorage.getItem("auth_token");
+      if (active && token && axios.isAxiosError(error) && error.config?.headers.get("Authorization") === `Bearer ${token}` && [401, 403].includes(error.response?.status ?? 0)) {
         if (error.response?.status === 401) signOut();
         navigate("/unauthorized", { replace: true });
       }

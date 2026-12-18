@@ -6,15 +6,22 @@ type TransitStopProps = {
   x: number;
   y: number;
   icon: LucideIcon;
-  warm?: boolean;
+  tone?: "blue" | "teal" | "warm";
 };
 
-const TransitStop = ({ x, y, icon: Icon, warm = false }: TransitStopProps) => (
-  <g transform={`translate(${x} ${y})`} aria-hidden="true">
-    <rect x="-19" y="-19" width="38" height="38" rx="12" fill={warm ? "var(--color-artwork-warm)" : "var(--color-page)"} stroke={warm ? "var(--color-transit-accent)" : "var(--color-primary)"} strokeWidth="1.5" />
-    <Icon x={-11} y={-11} width={22} height={22} stroke="var(--color-primary)" strokeWidth={1.6} />
-  </g>
-);
+const stopTones = {
+  blue: { background: "var(--color-selected-item)", foreground: "var(--color-primary)" },
+  teal: { background: "var(--color-accent-teal-soft)", foreground: "var(--color-accent-teal)" },
+  warm: { background: "var(--color-artwork-warm)", foreground: "var(--color-accent-warm)" },
+};
+
+const TransitStop = ({ x, y, icon: Icon, tone = "blue" }: TransitStopProps) => {
+  const { background, foreground } = stopTones[tone];
+  return <g transform={`translate(${x} ${y})`} aria-hidden="true">
+    <rect x="-19" y="-19" width="38" height="38" rx="12" fill={background} stroke={foreground} strokeWidth="1.5" />
+    <Icon x={-11} y={-11} width={22} height={22} stroke={foreground} strokeWidth={1.6} />
+  </g>;
+};
 
 const TransitArtwork = () => {
   const id = useId();
@@ -47,7 +54,7 @@ const TransitArtwork = () => {
           <path d="M263 373L294 362L315 389L294 414L262 403Z" />
           <path d="M323 425L350 410L375 430L350 450Z" />
         </g>
-        <g fill="var(--color-artwork-parks)" fillOpacity=".38">
+        <g fill="var(--color-artwork-parks)" fillOpacity=".5">
           <path d="M339 132L378 120L403 145L395 175L361 184L339 162Z" />
           <path d="M119 322L146 309L176 329L173 351L146 366L126 349Z" />
           <path d="M365 355L394 345L425 365L422 398L390 413L363 391Z" />
@@ -83,9 +90,9 @@ const TransitArtwork = () => {
         <circle cx="298" cy="269" r="4.5" />
       </g>
       <TransitStop x={145} y={135} icon={BusFront} />
-      <TransitStop x={389} y={162} icon={TrainFront} />
+      <TransitStop x={389} y={162} icon={TrainFront} tone="teal" />
       <TransitStop x={337} y={339} icon={SignpostBig} />
-      <TransitStop x={235} y={401} icon={CarTaxiFront} warm />
+      <TransitStop x={235} y={401} icon={CarTaxiFront} tone="warm" />
       <g fill="var(--color-main-text)" stroke="var(--color-page)" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke" fontSize="14" fontWeight="600">
         <text x="176" y="139">Kubwa</text>
         <text x="369" y="344">Berger</text>

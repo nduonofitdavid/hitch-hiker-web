@@ -4,7 +4,8 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, SlidersHorizontal } f
 import { apiErrorMessage, listTripPage } from "../common/transit";
 import type { TripHistoryCache } from "../common/transit";
 import { formatDistance, formatDuration, formatFare, tripLabel } from "../common/format";
-import type { StoredTrip } from "../interfaces/transit";
+import type { TripSummary } from "../interfaces/transit";
+import { useSavedTrip } from "../hooks/useSavedTrip";
 import { useCatalogue } from "../hooks/useCatalogue";
 import { useDesktop } from "../hooks/useDesktop";
 import JourneyDetails from "../components/journeyDetails";
@@ -18,8 +19,9 @@ const displayDate = (value: string) => new Intl.DateTimeFormat("en-NG", { day: "
 const Trips = () => {
   const { stops, places } = useCatalogue();
   const desktop = useDesktop();
-  const [trips, setTrips] = useState<StoredTrip[]>([]);
-  const [selected, setSelected] = useState<StoredTrip | null>(null);
+  const [trips, setTrips] = useState<TripSummary[]>([]);
+  const [selected, setSelected] = useState<TripSummary | null>(null);
+  const detail = useSavedTrip(selected?.id ?? null);
   const [page, setPage] = useState(0);
   const [hasNext, setHasNext] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -74,7 +76,7 @@ const Trips = () => {
 
   const completed = () => {
     if (!selected) return;
-    const update = (trip: StoredTrip): StoredTrip => trip.id === selected.id ? { ...trip, trip_status: 1 } : trip;
+    const update = (trip: TripSummary): TripSummary => trip.id === selected.id ? { ...trip, trip_status: 1 } : trip;
     setTrips((current) => current.map(update));
     setSelected(update(selected));
     cacheRef.current.forEach((history) => { history.trips = history.trips.map(update); });
@@ -82,7 +84,7 @@ const Trips = () => {
     setStatsRevision((value) => value + 1);
   };
 
-  const journeyMap = <Suspense fallback={<div className="grid h-full place-items-center bg-map-land text-sm text-secondary-text">Opening the map…</div>}><MapView stops={selected ? undefined : stops} blocks={selected?.itinerary} /></Suspense>;
+  const journeyMap = <Suspense fallback={<div className="grid h-full place-items-center bg-map-land text-sm text-secondary-text">Opening the map…</div>}><MapView stops={selected ? undefined : stops} blocks={detail.trip?.itinerary} /></Suspense>;
 
   return <section className="grid h-full min-h-0 bg-page tablet:grid-cols-[370px_minmax(0,1fr)] desktop:grid-cols-[420px_minmax(0,1fr)]" aria-label="Your trip history">
     <div className="relative z-10 flex min-h-0 flex-col border-divider bg-surface tablet:border-r">
@@ -103,7 +105,10 @@ const Trips = () => {
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-busy={loading}>
         <div hidden={Boolean(selected)}><TripStats refreshKey={statsRevision} /></div>
-        {selected ? <>{!desktop && <div className="h-[220px]">{journeyMap}</div>}<JourneyDetails key={selected.id} tripId={selected.id} blocks={selected.itinerary} status={selected.trip_status} totals={{ price: selected.price, time: selected.time, distance: selected.distance }} onComplete={completed} /></> : <>
+        {selected ? <>
+          <RequestState loading={detail.loading} error={detail.error} onRetry={detail.retry} />
+          {detail.trip && <>{!desktop && <div className="h-[220px]">{journeyMap}</div>}<JourneyDetails key={selected.id} tripId={selected.id} blocks={detail.trip.itinerary} status={detail.trip.trip_status === 1 ? 1 : selected.trip_status} totals={{ price: detail.trip.price, time: detail.trip.time, distance: detail.trip.distance }} onComplete={completed} /></>}
+        </> : <>
           <RequestState loading={loading} error={!loading ? error : null} empty={!loading && !error && !trips.length} title={tripStatus === 1 ? "No completed journeys yet" : "No planned journeys here"} description={filters.startDate || filters.endDate ? "Try another date range." : tripStatus === 1 ? "Mark a journey as completed to see it here. Switch to Planned to find your saved plans." : "Plan a trip and your saved journey will appear here."} onRetry={() => setRevision((value) => value + 1)} />
           {!loading && !error && <ul className="divide-y divide-divider/70">{trips.map((trip) => {
             const labels = tripLabel(trip, [...stops, ...places]);

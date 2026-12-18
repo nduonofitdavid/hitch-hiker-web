@@ -11,29 +11,33 @@
   --color-bus-route: #386C87;
   --color-walking-route: #5A6E78;
   --color-selected-item: #E6EEF2;
-  --color-page: #F4F6F5;
+  --color-accent-teal: #11735B;
+  --color-accent-teal-soft: #E3F5EF;
+  --color-accent-warm: #A84B2B;
+  --color-accent-warm-soft: #FFF0DF;
+  --color-page: #F5F8FC;
   --color-surface: #FFFFFF;
-  --color-main-text: #192B34;
-  --color-secondary-text: #506570;
-  --color-divider: #D5DFE2;
-  --color-input-outline: #7A919D;
-  --color-map-land: #EAEFED;
-  --color-transit-accent: #B98059;
-  --color-success-bg: #E9EFE8;
-  --color-success-text: #466249;
+  --color-main-text: #182D3D;
+  --color-secondary-text: #526779;
+  --color-divider: #D7E3EE;
+  --color-input-outline: #72899B;
+  --color-map-land: #E7F0F6;
+  --color-transit-accent: #E58B47;
+  --color-success-bg: #E3F5EF;
+  --color-success-text: #11735B;
   --color-error-bg: #FAF2EF;
   --color-error-text: #914A3B;
   --color-error-border: #E5D1CB;
-  --color-story-surface: #E9EFF0;
-  --color-story-line: #CBD8DD;
-  --color-story-divider: #CDDADE;
-  --color-cta-surface: #E8EDE6;
-  --color-artwork-surface: #E9EFEC;
-  --color-artwork-blocks: #DCE5E1;
-  --color-artwork-parks: #A1B4A1;
-  --color-artwork-roads: #F8FAF8;
-  --color-artwork-route: #91AA96;
-  --color-artwork-warm: #F1E4D9;
+  --color-story-surface: #E6F2FC;
+  --color-story-line: #BFD6EA;
+  --color-story-divider: #C6DCED;
+  --color-cta-surface: #E8F6F5;
+  --color-artwork-surface: #E6F0FA;
+  --color-artwork-blocks: #C8DFEF;
+  --color-artwork-parks: #51B58D;
+  --color-artwork-roads: #FFFFFF;
+  --color-artwork-route: #279879;
+  --color-artwork-warm: #FFF0DF;
 }
 
 html[data-theme="dark"] {
@@ -44,6 +48,10 @@ html[data-theme="dark"] {
   --color-bus-route: #80B5D0;
   --color-walking-route: #9E9E9E;
   --color-selected-item: #22323B;
+  --color-accent-teal: #73D7B4;
+  --color-accent-teal-soft: #203A32;
+  --color-accent-warm: #FFB18A;
+  --color-accent-warm-soft: #3D2E24;
   --color-page: #111111;
   --color-surface: #1B1B1B;
   --color-main-text: #EDEDED;
@@ -51,22 +59,22 @@ html[data-theme="dark"] {
   --color-divider: #363636;
   --color-input-outline: #939393;
   --color-map-land: #1C1C1C;
-  --color-transit-accent: #D6A17E;
-  --color-success-bg: #243B30;
-  --color-success-text: #B0D6B8;
+  --color-transit-accent: #F2AB70;
+  --color-success-bg: #203A32;
+  --color-success-text: #73D7B4;
   --color-error-bg: #3B2927;
   --color-error-text: #F0B5A9;
   --color-error-border: #6F4942;
-  --color-story-surface: #202020;
-  --color-story-line: #424242;
-  --color-story-divider: #363636;
-  --color-cta-surface: #242424;
-  --color-artwork-surface: #222222;
-  --color-artwork-blocks: #343434;
-  --color-artwork-parks: #6A977B;
-  --color-artwork-roads: #4A4A4A;
-  --color-artwork-route: #9CBEA4;
-  --color-artwork-warm: #493A30;
+  --color-story-surface: #1E2D3A;
+  --color-story-line: #38536A;
+  --color-story-divider: #32485A;
+  --color-cta-surface: #20312D;
+  --color-artwork-surface: #232C35;
+  --color-artwork-blocks: #34485A;
+  --color-artwork-parks: #61BA94;
+  --color-artwork-roads: #536370;
+  --color-artwork-route: #73D7B4;
+  --color-artwork-warm: #3D2E24;
 }
 
 html[data-theme="dark"] .brand-mark { filter: brightness(1.8) saturate(.85); }
@@ -132,9 +140,12 @@ select:has(option:checked[value=""]) {
 .bus-stop-pole { width: 2px; height: 8px; background: var(--color-primary); }
 .bus-stop-foot { width: 8px; height: 2px; border-radius: 2px; background: var(--color-primary); }
 .bus-stop-sign.is-selected .bus-stop-plate { background: var(--color-action-hover); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent), 0 2px 8px #192b3433; }
-.place-map-pin, .journey-map-pin { display: grid; width: 34px; height: 34px; margin: 5px; place-items: center; border: 2px solid white; border-radius: 11px; background: var(--color-surface); color: var(--color-primary); box-shadow: 0 2px 8px #192b3426; }
-.place-map-pin.is-selected, .journey-map-pin { background: var(--color-action); color: white; }
-.journey-map-pin { width: 36px; height: 36px; margin: 0; border-radius: 50%; }
+.place-map-pin { display: grid; width: 34px; height: 34px; margin: 5px; place-items: center; border: 2px solid white; border-radius: 11px; background: var(--color-accent-teal-soft); color: var(--color-accent-teal); box-shadow: 0 2px 8px #192b3426; }
+.place-map-pin.is-selected { border-color: var(--color-accent-teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-teal) 25%, transparent), 0 2px 8px #192b3426; }
+.journey-stop-marker { position: absolute; top: 50%; left: 50%; display: flex; width: max-content; min-width: 44px; height: 32px; align-items: center; justify-content: center; gap: 5px; padding: 0 7px; transform: translate(-50%, -50%); border: 2px solid white; border-radius: 10px; background: var(--color-action); color: white; box-shadow: 0 2px 8px #192b3440; }
+.journey-stop-marker svg { flex-shrink: 0; }
+.journey-stop-number { font-size: 12px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.journey-origin, .journey-destination { border-radius: 999px; }
 .transit-map .transit-map-label { max-width: 240px; white-space: normal; border: 1px solid var(--color-divider); border-radius: 7px; background: var(--color-surface); box-shadow: 0 2px 8px #192b3412; color: var(--color-main-text); font-family: var(--font-sans); font-size: 11px; font-weight: 500; }
 .transit-map .leaflet-tooltip-top::before { border-top-color: var(--color-surface); }
 .transit-map .leaflet-tooltip-bottom::before { border-bottom-color: var(--color-surface); }

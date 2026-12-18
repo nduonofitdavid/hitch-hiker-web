@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { BusFront, Check, ChevronLeft, ChevronRight, CirclePause, Database, LoaderCircle, MapPin, Pencil, Play, Plus, RefreshCw, Route, Search } from "lucide-react";
 import { apiErrorMessage } from "../../common/api";
 import { listAdminLookups, listAdminPlaces, listAdminRoutes, listAdminStops, saveAdminPlace, setAdminAvailability } from "../../common/adminCatalogue";
 import { formatDuration, formatFare } from "../../common/format";
+import StopSearchField from "../../components/admin/stopSearchField";
 import CatalogueEditor from "../../components/admin/catalogueEditor";
 import type { EditorKind } from "../../components/admin/catalogueEditor";
 import RequestState from "../../components/requestState";
@@ -15,7 +16,6 @@ const lookupLabels: Record<LookupKind, string> = { countries: "Countries", citie
 const singular: Record<EditorKind, string> = { stops: "stop", routes: "route", places: "place", countries: "country", cities: "city", modes: "transport mode", types: "place type" };
 const emptyLookups: CatalogueLookups = { countries: [], cities: [], modes: [], types: [] };
 const lookupKinds: LookupKind[] = ["countries", "cities", "modes", "types"];
-const uuidPattern = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 const smallButton = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-divider px-3 text-xs font-medium transition-colors hover:bg-page disabled:opacity-50 disabled:cursor-default";
 const inputClass = "min-h-11 w-full rounded-lg border border-divider bg-surface px-3 text-sm outline-none focus:border-primary focus:ring-3 focus:ring-primary/10";
 type EditorState = { kind: EditorKind; item?: CatalogueItem | LookupItem; byReference?: boolean };
@@ -48,7 +48,6 @@ const AdminCatalogue = () => {
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [showRestore, setShowRestore] = useState(false);
   const [routeStops, setRouteStops] = useState<AdminStop[]>([]);
-  const [moreRouteStops, setMoreRouteStops] = useState(true);
   const [loadingRouteStops, setLoadingRouteStops] = useState(false);
   const [routeStopsError, setRouteStopsError] = useState("");
   const requestRef = useRef<AbortController | null>(null);
@@ -119,7 +118,7 @@ const AdminCatalogue = () => {
     stopsBusyRef.current = true; setLoadingRouteStops(true); setRouteStopsError("");
     try {
       const data = await listAdminStops(routeStops.length, undefined, 100, controller.signal);
-      if (!controller.signal.aborted) { setRouteStops((current) => [...current, ...data.filter((stop) => !current.some((existing) => existing.id === stop.id))]); setMoreRouteStops(data.length === 100); }
+      if (!controller.signal.aborted) { setRouteStops((current) => [...current, ...data.filter((stop) => !current.some((existing) => existing.id === stop.id))]); }
     } catch (failure) { if (!controller.signal.aborted) setRouteStopsError(apiErrorMessage(failure)); }
     finally { if (!controller.signal.aborted) { stopsBusyRef.current = false; setLoadingRouteStops(false); } }
   }, [routeStops.length]);
@@ -169,6 +168,7 @@ const AdminCatalogue = () => {
     event.preventDefault();
     const id = String(new FormData(event.currentTarget).get("reference") ?? "").trim();
     if (busyRef.current) return;
+    if (!id) { setActionError("Select an inactive stop from the search results."); return; }
     const controller = new AbortController(); requestRef.current = controller;
     busyRef.current = true; setPendingId(id); setActionError(""); setMessage("");
     try {
@@ -190,6 +190,7 @@ const AdminCatalogue = () => {
       <div><span className="eyebrow">City operations</span><h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">Catalogue</h1><p className="mt-2 max-w-xl text-sm leading-relaxed text-secondary-text">Keep boarding points, routes, and places useful and up to date.</p></div>
       <button type="button" disabled={lookupLoading || Boolean(lookupError)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-action px-4 text-sm font-semibold text-white hover:bg-action-hover disabled:opacity-50" onClick={() => openEditor({ kind: activeKind })}><Plus size={17} aria-hidden="true" />Add {singular[activeKind]}</button>
     </header>
+    <Link to="/admin/catalogue/walking-segments" className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-divider bg-surface px-4 text-xs font-medium text-primary">Manage reviewed walking transfers →</Link>
     <nav aria-label="Catalogue sections" className="mt-7 flex gap-1 overflow-x-auto border-b border-divider">{tabs.map(({ id, label, icon: Icon }) => <button type="button" key={id} aria-current={tab === id ? "page" : undefined} onClick={() => changeView(id)} className={`inline-flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-4 text-sm font-medium ${tab === id ? "border-primary text-primary" : "border-transparent text-secondary-text hover:text-primary"}`}><Icon size={17} strokeWidth={1.7} aria-hidden="true" />{label}</button>)}</nav>
     {lookupError && <div role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error-border bg-error-bg px-4 py-3 text-xs text-error-text"><p>Some catalogue options could not load. {lookupError}</p><button type="button" onClick={() => setLookupRevision((current) => current + 1)} className="inline-flex min-h-9 items-center gap-2 font-semibold"><RefreshCw size={14} aria-hidden="true" />Retry options</button></div>}
     {message && <p role="status" className="mt-5 flex items-start gap-2 rounded-xl bg-success-bg px-4 py-3 text-sm text-success-text"><Check size={17} className="mt-0.5 shrink-0" aria-hidden="true" />{message}</p>}
@@ -218,9 +219,9 @@ const AdminCatalogue = () => {
       })}</div>}
       {tab === "lookups" ? lookupMore[lookupKind] && <footer className="border-t border-divider px-5 py-4"><button type="button" className={smallButton} disabled={Boolean(loadingLookupKind)} onClick={() => void loadMoreLookups()}>{loadingLookupKind && <LoaderCircle size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}Load more {lookupLabels[lookupKind].toLowerCase()}</button></footer> : <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-divider px-4 py-4 tablet:px-5"><p className="text-xs text-secondary-text">Page {page + 1} · up to 20 entries</p><div className="flex gap-2"><button type="button" disabled={listLoading || page === 0} className={smallButton} onClick={() => goToPage(page - 1)}><ChevronLeft size={15} aria-hidden="true" />Previous</button><button type="button" disabled={listLoading || !hasNext || Boolean(listError)} className={smallButton} onClick={() => goToPage(page + 1)}>Next<ChevronRight size={15} aria-hidden="true" /></button></div></footer>}
     </section>
-    {tab === "stops" && <section className="mt-5 rounded-xl border border-divider bg-surface px-4 py-3"><button type="button" className="min-h-10 text-xs font-medium text-primary" aria-expanded={showRestore} onClick={() => setShowRestore((current) => !current)}>Restore an inactive stop by reference</button>{showRestore && <form className="mt-2 flex flex-wrap items-end gap-3 pb-2" onSubmit={restoreStop}><label className="min-w-[200px] flex-1 text-xs text-secondary-text">Stop reference<input name="reference" required pattern={uuidPattern} placeholder="Paste the stop reference (UUID)" className={`${inputClass} mt-2 font-mono text-xs`} disabled={Boolean(pendingId)} /></label><button type="submit" className={`${smallButton} min-h-11 text-primary`} disabled={Boolean(pendingId)}>{pendingId && <LoaderCircle size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}Activate stop</button><p className="w-full text-[11px] leading-relaxed text-secondary-text">Use the saved reference from a previous edit or the audit log. The stop will become available to travellers again.</p></form>}</section>}
+    {tab === "stops" && <section className="mt-5 rounded-xl border border-divider bg-surface px-4 py-3"><button type="button" className="min-h-10 text-xs font-medium text-primary" aria-expanded={showRestore} onClick={() => setShowRestore((current) => !current)}>Restore an inactive stop</button>{showRestore && <form className="mt-2 flex flex-wrap items-end gap-3 pb-2" onSubmit={restoreStop}><div className="min-w-[200px] flex-1"><StopSearchField name="reference" label="Inactive stop" isActive={false} disabled={Boolean(pendingId)} /></div><button type="submit" className={`${smallButton} min-h-11 text-primary`} disabled={Boolean(pendingId)}>{pendingId && <LoaderCircle size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}Activate stop</button><p className="w-full text-[11px] leading-relaxed text-secondary-text">Search for the inactive stop by name and select it to make it available to travellers again. Unreviewed submissions must be approved in Reviews first.</p></form>}</section>}
     {tab === "places" && <p className="mt-4 text-xs leading-relaxed text-secondary-text">Need to update an inactive place? <button type="button" className="min-h-10 font-medium text-primary underline-offset-4 hover:underline disabled:opacity-50" disabled={lookupLoading || Boolean(lookupError)} onClick={() => openEditor({ kind: "places", byReference: true })}>Update by reference</button></p>}
-    {editor && <CatalogueEditor key={`${editor.kind}-${editor.item?.id ?? (editor.byReference ? "reference" : "new")}`} {...editor} lookups={lookups} stops={routeStops} moreStops={moreRouteStops} stopsLoading={loadingRouteStops} stopsError={routeStopsError} onLoadStops={() => void loadRouteStops()} onClose={() => setEditor(null)} onSaved={onSaved} />}
+    {editor && <CatalogueEditor key={`${editor.kind}-${editor.item?.id ?? (editor.byReference ? "reference" : "new")}`} {...editor} lookups={lookups} onClose={() => setEditor(null)} onSaved={onSaved} />}
   </div>;
 };
 

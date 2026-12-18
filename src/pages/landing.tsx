@@ -15,7 +15,7 @@ const Landing = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void 
           aria-labelledby="hero-title"
         >
           <div className="relative z-1 pb-2 tablet:pb-[25px]">
-            <span className="eyebrow mb-[23px] text-[10px] tablet:mb-[27px] tablet:text-[11px]">
+            <span className="eyebrow mb-[23px] rounded-full bg-selected-item px-3 py-2 text-[10px] text-primary tablet:mb-[27px] tablet:text-[11px]">
               <MapPin size={14} aria-hidden="true" /> Abuja, made a little easier
             </span>
             <h1 className="text-[clamp(40px,11vw,76px)] leading-[1.02] font-semibold tracking-[-0.065em] tablet:text-[clamp(52px,7.1vw,72px)] desktop:text-[clamp(64px,6.8vw,86px)]" id="hero-title">
@@ -47,7 +47,7 @@ const Landing = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void 
 
         <GettingAround onOpenFeature={onOpenFeature} />
 
-        <section className="page-container relative mb-[38px] flex flex-col items-start justify-between gap-[25px] overflow-hidden rounded-xl bg-cta-surface px-[25px] pt-8 pb-[60px] tablet:mb-[70px] tablet:flex-row tablet:items-center tablet:gap-8 tablet:rounded-2xl tablet:px-9 tablet:pt-[38px] tablet:pb-[66px] desktop:px-[52px] desktop:pt-12 desktop:pb-[75px]" aria-labelledby="planner-title">
+        <section className="page-container relative mb-[38px] flex flex-col items-start justify-between gap-[25px] overflow-hidden rounded-xl border border-primary/10 bg-linear-to-br from-selected-item to-cta-surface px-[25px] pt-8 pb-[60px] tablet:mb-[70px] tablet:flex-row tablet:items-center tablet:gap-8 tablet:rounded-2xl tablet:px-9 tablet:pt-[38px] tablet:pb-[66px] desktop:px-[52px] desktop:pt-12 desktop:pb-[75px]" aria-labelledby="planner-title">
           <div>
             <span className="eyebrow">Where are you headed?</span>
             <h2 className="mt-[15px] text-[clamp(28px,7.3vw,38px)] leading-[1.12] font-semibold tracking-[-0.055em] tablet:mt-[18px] tablet:text-[clamp(30px,3.7vw,46px)]" id="planner-title">

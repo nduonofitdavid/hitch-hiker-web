@@ -6,16 +6,16 @@ import type { UserStats } from "../interfaces/transit";
 
 export const TravelTotals = ({ stats }: { stats: UserStats }) => {
   const items = [
-    { label: "Trips completed", value: stats.no_of_trips.toLocaleString("en-NG"), icon: CheckCheck },
-    { label: "Total spent", value: formatFare(stats.total_spent), icon: Banknote },
-    { label: "Distance travelled", value: formatDistance(stats.distance_covered), icon: Route },
-    { label: "Time travelling", value: formatDuration(stats.total_time), icon: Clock3 },
+    { label: "Trips completed", value: stats.no_of_trips.toLocaleString("en-NG"), icon: CheckCheck, tone: "bg-accent-teal-soft text-accent-teal" },
+    { label: "Total spent", value: formatFare(stats.total_spent), icon: Banknote, tone: "bg-selected-item text-primary" },
+    { label: "Distance travelled", value: formatDistance(stats.distance_covered), icon: Route, tone: "bg-selected-item text-primary" },
+    { label: "Time travelling", value: formatDuration(stats.total_time), icon: Clock3, tone: "bg-selected-item text-primary" },
   ];
 
   return <>
     <dl className="mt-4 grid grid-cols-2 gap-x-5 gap-y-5">
-      {items.map(({ label, value, icon: Icon }) => <div key={label} className="min-w-0">
-        <dt className="flex items-center gap-1.5 text-[10px] text-secondary-text"><Icon size={13} strokeWidth={1.7} className="shrink-0" aria-hidden="true" />{label}</dt>
+      {items.map(({ label, value, icon: Icon, tone }) => <div key={label} className="min-w-0">
+        <dt className="flex items-center gap-2 text-[11px] leading-relaxed text-secondary-text"><span className={`grid size-6 shrink-0 place-items-center rounded-lg ${tone}`}><Icon size={14} strokeWidth={1.8} aria-hidden="true" /></span>{label}</dt>
         <dd className="mt-1.5 break-words text-lg leading-snug font-semibold tracking-[-0.035em] tabular-nums">{value}</dd>
       </div>)}
     </dl>

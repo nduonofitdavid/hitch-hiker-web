@@ -12,6 +12,18 @@ export const listAdminStops = (offset: number, city?: string, limit = 21, signal
 export const listAdminPlaces = (offset: number, city?: string, limit = 21, signal?: AbortSignal) => getList<AdminPlace>("/places/", { offset, limit, city: city || undefined }, signal);
 export const listAdminRoutes = (offset: number, signal?: AbortSignal) => getList<AdminRoute>("/admin/routes", { offset, limit: 21 }, signal);
 
+export const searchAdminStops = (name: string, isActive = true, signal?: AbortSignal) => {
+  const term = name.trim();
+  if (term.length < 2) return Promise.resolve<AdminStop[]>([]);
+  return getList<AdminStop>("/admin/stops/search", { name: term, is_active: String(isActive), limit: 11 }, signal);
+};
+
+export const getAdminStop = async (id: string, signal?: AbortSignal) => {
+  const stops = await getList<AdminStop>("/admin/stops/search", { stop_id: id, limit: 1 }, signal);
+  if (!stops[0]) throw new Error("This stop is no longer available. Search for a replacement.");
+  return stops[0];
+};
+
 const save = async <T>(path: string, payload: unknown, editing: boolean, signal?: AbortSignal) => {
   const { data } = await api.request<T>({ url: path, method: editing ? "put" : "post", data: payload, headers: authorization(), signal });
   return data;

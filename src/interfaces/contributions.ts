@@ -1,5 +1,6 @@
 export type ContributionTarget = "stop" | "route" | "place";
 export type ContributorStatus = "active" | "pending" | "not-registered";
+export type ContributorAccess = { status: ContributorStatus | "checking" } | { status: "error"; message: string };
 
 export interface ContributorProfile {
   id: string;

@@ -29,6 +29,7 @@ const AdminDashboard = lazy(() => import("./pages/admin/adminDashboard"));
 const AdminModeration = lazy(() => import("./pages/admin/adminModeration"));
 const AdminCatalogue = lazy(() => import("./pages/admin/adminCatalogue"));
 const AdminActivity = lazy(() => import("./pages/admin/adminActivity"));
+const AdminWalkingSegments = lazy(() => import("./pages/admin/adminWalkingSegments"));
 
 const AccountError = ({ unauthorized = false }: { unauthorized?: boolean }) => {
   const { user, isLoading } = useAuth();
@@ -105,6 +106,7 @@ const App = () => {
           <Route path="reviews" element={<AdminModeration />} />
           <Route path="catalogue" element={<AdminCatalogue />} />
           <Route path="activity" element={<AdminActivity />} />
+          <Route path="catalogue/walking-segments" element={<AdminWalkingSegments />} />
           <Route path="*" element={<NotFound embedded />} />
         </Route>
         <Route path="*" element={<AccountError />} />

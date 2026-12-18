@@ -1,5 +1,5 @@
 import { api, authorization } from "./api";
-import type { City, Endpoint, Place, PlaceType, PlannedTrip, StoredTrip, TransitStop, UserStats } from "../interfaces/transit";
+import type { City, Endpoint, Place, PlaceType, PlannedTrip, StoredTrip, TransitStop, TripSummary, UserStats } from "../interfaces/transit";
 
 export { apiErrorMessage } from "./api";
 
@@ -30,11 +30,17 @@ export const planTrip = async (origin: Endpoint, destination: Endpoint, mode: "t
 export const listTrips = ({ offset, limit, startDate, endDate }: { offset: number; limit: number; startDate?: string; endDate?: string }, signal?: AbortSignal) => {
   const start = startDate ? new Date(`${startDate}T00:00:00`).toISOString() : undefined;
   const end = endDate ? new Date(`${endDate}T23:59:59.999`).toISOString() : undefined;
-  return getList<StoredTrip>("/user/trips/summary", { offset, limit, start_date: start, end_date: end }, signal);
+  return getList<TripSummary>("/user/trips/summary", { offset, limit, start_date: start, end_date: end }, signal);
+};
+
+export const getTrip = async (id: string, signal?: AbortSignal) => {
+  const { data } = await api.get<StoredTrip>(`/user/trips/${encodeURIComponent(id)}`, { headers: authorization(), signal });
+  if (!Array.isArray(data.itinerary)) throw new Error("We couldn’t read this journey. Please try again.");
+  return data;
 };
 
 export interface TripHistoryCache {
-  trips: StoredTrip[];
+  trips: TripSummary[];
   nextOffset: number;
   hasMore: boolean;
 }

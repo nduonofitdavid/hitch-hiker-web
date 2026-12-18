@@ -1,4 +1,4 @@
-import type { StoredTrip } from "./transit";
+import type { StoredTrip, TripSummary } from "./transit";
 
 export type AdminAction = 0 | 1 | 2 | 3;
 
@@ -10,12 +10,14 @@ export interface AdminRecord {
   message: string;
 }
 
-export interface AdminTrip extends StoredTrip {
+export interface AdminTrip extends TripSummary {
   user_id: string;
   country: string | null;
   city: string | null;
   optimize_by: 0 | 1 | null;
 }
+
+export interface AdminTripDetail extends AdminTrip, StoredTrip {}
 
 export interface AuditFilters {
   action?: AdminAction;

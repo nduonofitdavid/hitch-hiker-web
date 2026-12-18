@@ -1,23 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent, FormEvent, ReactNode } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { useLocation } from "react-router";
 import axios from "axios";
 import { m, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, BusFront, Check, ChevronDown, CircleHelp, Flag, HandHelping, LoaderCircle, MapPin, PencilLine, RefreshCw, Route, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, BusFront, Flag, LoaderCircle, MapPin, PencilLine, Route, Send } from "lucide-react";
 import { addPlace, addRoute, addStop, contributionErrorMessage, contributorStatusFromError, getContributorStatus, listTransportModes, reportCatalogueIssue, requestArchival, requestContributorAccess, updatePlace } from "../common/contributions";
+import ContributorAccessPanel from "../components/contributions/contributorAccessPanel";
+import LocationFields, { Field } from "../components/contributions/locationFields";
+import PlaceDetailsFields from "../components/contributions/placeDetailsFields";
+import SubmissionFeedback from "../components/contributions/submissionFeedback";
+import type { Feedback } from "../components/contributions/submissionFeedback";
+import { fieldClass, uuidPattern } from "../components/contributions/formStyles";
 import { useCatalogue } from "../hooks/useCatalogue";
 import useAuth from "../hooks/useAuth";
 import type { Place } from "../interfaces/transit";
-import type { ContributionTarget, ContributorStatus, PlaceProposal, StopProposal, SubmissionReceipt, TransportMode } from "../interfaces/contributions";
+import type { ContributionTarget, ContributorAccess, PlaceProposal, StopProposal, SubmissionReceipt, TransportMode } from "../interfaces/contributions";
 
 type Section = "stop" | "route" | "place" | "report" | "manage";
-type Feedback = { target: "access" | "submission"; kind: "success" | "error"; message: string; reference?: string; referenceLabel?: string };
-type ContributorAccess = { status: ContributorStatus | "checking" } | { status: "error"; message: string };
 type Draft = { name: string; latitude: string; longitude: string; place_type: string; description: string; targetId: string; start: string; end: string; time: string; price: string; reason: string; transport_mode: string[] };
 type TextField = Exclude<keyof Draft, "transport_mode">;
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-const fieldClass = "mt-2 block min-h-12 w-full min-w-0 rounded-xl border border-divider bg-page px-3 text-base text-main-text outline-none focus:border-primary focus:ring-3 focus:ring-primary/10 tablet:text-sm";
-const uuidPattern = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 const sections = [
   { id: "stop", label: "Add stop", icon: BusFront },
   { id: "route", label: "Add route", icon: Route },
@@ -26,30 +28,14 @@ const sections = [
   { id: "manage", label: "Manage submission", icon: PencilLine },
 ] as const;
 
-const Field = ({ label, children }: { label: string; children: ReactNode }) => <label className="block min-w-0 text-xs font-medium text-secondary-text">{label}{children}</label>;
-
 const makeDraft = (place?: Place, reference = ""): Draft => ({ name: place?.name ?? "", latitude: place ? String(place.latitude) : "", longitude: place ? String(place.longitude) : "", place_type: place?.place_type ?? "", description: place?.description ?? "", targetId: reference, start: "", end: "", time: "", price: "", reason: "", transport_mode: [] });
 
-const LocationFields = ({ field }: { field: (name: TextField) => { name: string; value: string; onChange: (event: ChangeEvent<Control>) => void } }) => <>
-  <Field label="Name"><input {...field("name")} required maxLength={128} autoComplete="off" placeholder="The name people know it by" className={fieldClass} /></Field>
-  <div className="grid grid-cols-2 gap-3">
-    <Field label="Latitude"><input {...field("latitude")} type="number" required min={-90} max={90} step="any" placeholder="9.0765" className={fieldClass} /></Field>
-    <Field label="Longitude"><input {...field("longitude")} type="number" required min={-180} max={180} step="any" placeholder="7.3986" className={fieldClass} /></Field>
-  </div>
-  <p className="text-[11px] leading-relaxed text-secondary-text">Use the exact boarding point or entrance coordinates, in decimal degrees.</p>
-</>;
-
-const SubmissionFeedback = ({ feedback }: { feedback: Feedback | null }) => feedback && <div role={feedback.kind === "error" ? "alert" : "status"} className={`rounded-xl p-4 text-xs leading-relaxed ${feedback.kind === "error" ? "bg-error-bg text-error-text" : "bg-success-bg text-success-text"}`}>
-  <p className="flex items-start gap-2">{feedback.kind === "success" && <Check size={16} className="mt-0.5 shrink-0" aria-hidden="true" />}<span>{feedback.message}</span></p>
-  {feedback.reference && <label className="mt-3 block text-[10px] font-medium">{feedback.referenceLabel ?? "Keep this submission reference"}<input readOnly value={feedback.reference} onFocus={(event) => event.currentTarget.select()} className="mt-1 block min-h-9 w-full rounded-lg border border-current/15 bg-surface/60 px-2 font-mono text-[11px]" /></label>}
-</div>;
-
 const Contribute = () => {
+  const { user } = useAuth();
   const location = useLocation();
   const state = location.state as { targetType?: ContributionTarget; targetId?: string } | null;
   const initialTarget = state?.targetType && ["stop", "route", "place"].includes(state.targetType) ? state.targetType : "stop";
   const initialId = typeof state?.targetId === "string" && new RegExp(`^${uuidPattern}$`).test(state.targetId) ? state.targetId : "";
-  const { user } = useAuth();
   const { city, stops, places, placeTypes, loading, error: catalogueError, retry, hasMoreStops, hasMorePlaces, loadingMore, loadMoreStops, loadMorePlaces } = useCatalogue();
   const [section, setSection] = useState<Section>(initialId ? "report" : "stop");
   const [reportType, setReportType] = useState<ContributionTarget>(initialTarget);
@@ -73,7 +59,6 @@ const Contribute = () => {
   const busyRef = useRef(false);
 
   const selectedPlace = places.find((place) => place.id === editPlaceId);
-  const ownPlaces = places.filter((place) => user?.id && place.created_by === user.id);
   const targets = reportType === "place" ? places : stops;
   const needsLocation = section === "stop" || section === "place" || section === "manage" && manageAction === "edit";
   const needsAccess = section !== "report" && access.status !== "active";
@@ -240,10 +225,6 @@ const Contribute = () => {
     finally { busyRef.current = false; if (!controller.signal.aborted) setPending(null); }
   };
 
-  const placeDetails = <>
-    <Field label="Category"><select {...field("place_type")} className={fieldClass}><option value="">Other / not sure</option>{placeTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}</select></Field>
-    <Field label="About this place"><textarea {...field("description")} required minLength={50} maxLength={256} rows={4} placeholder="What is here, how to recognise it, and where the entrance is." className={`${fieldClass} resize-y py-3 leading-relaxed`} /><span className="mt-1.5 block text-[10px] font-normal">50–256 characters. Include details that help someone find it.</span></Field>
-  </>;
 
   return <section className="h-full overflow-y-auto overscroll-contain px-5 py-7 tablet:px-9 tablet:py-10" aria-labelledby="contribute-title">
     <div className="mx-auto max-w-[920px]">
@@ -253,21 +234,7 @@ const Contribute = () => {
 
       <div className="mt-7 grid gap-4 desktop:grid-cols-[minmax(0,1fr)_280px] desktop:items-start">
         <div className="order-2 min-w-0 desktop:order-none desktop:col-start-2 desktop:row-start-1">
-          <div className="rounded-2xl border border-divider bg-selected-item/50 p-5">
-            <HandHelping size={25} strokeWidth={1.6} className="text-primary" aria-hidden="true" />
-            <h2 className="mt-3 text-base font-semibold">{access.status === "active" ? "You’re a contributor" : access.status === "pending" ? "Your request is pending" : access.status === "checking" ? "Checking your access" : access.status === "error" ? "Let’s check your access" : "Become a contributor"}</h2>
-            <p className="mt-2 text-xs leading-relaxed text-secondary-text">{access.status === "active" ? "Your contributor profile is active. You can suggest new stops, routes and places, and manage your submissions." : access.status === "pending" ? "An administrator needs to activate your contributor profile before you can add or edit submissions." : access.status === "checking" ? "We’re checking whether you already have a contributor profile." : access.status === "error" ? access.message : "Request access once. After an administrator activates your profile, you can suggest new stops, routes and places."}</p>
-            {access.status === "checking" && <p role="status" className="mt-4 flex items-center gap-2 text-xs text-secondary-text"><LoaderCircle size={15} className="animate-spin" aria-hidden="true" />Checking contributor status…</p>}
-            {access.status === "active" && <p role="status" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-success-bg px-3 py-2 text-xs font-medium text-success-text"><Check size={15} aria-hidden="true" />Contributor access active</p>}
-            {access.status === "not-registered" && <button type="button" disabled={Boolean(pending)} onClick={() => void requestAccess()} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary/25 bg-surface px-3 text-xs font-semibold text-primary hover:bg-page disabled:opacity-50">{pending === "access" ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}{pending === "access" ? "Requesting access…" : "Request contributor access"}</button>}
-            {(access.status === "pending" || access.status === "error") && <button type="button" disabled={Boolean(pending)} onClick={() => { setFeedback((current) => current?.target === "access" ? null : current); setAccessRevision((revision) => revision + 1); }} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary/25 bg-surface px-3 text-xs font-semibold text-primary hover:bg-page disabled:opacity-50"><RefreshCw size={15} aria-hidden="true" />{access.status === "pending" ? "Check again" : "Try again"}</button>}
-            <div className="mt-4"><SubmissionFeedback feedback={feedback?.target === "access" ? feedback : null} /></div>
-            <p className="mt-3 text-[10px] leading-relaxed text-secondary-text">Everyone can report an issue, with or without contributor access.</p>
-          </div>
-          <details className="mt-3 rounded-xl border border-divider bg-surface p-4 text-xs">
-            <summary className="flex cursor-pointer list-none items-center gap-2 font-medium"><CircleHelp size={15} className="text-primary" aria-hidden="true" />What happens next?<ChevronDown size={14} className="ml-auto text-secondary-text" aria-hidden="true" /></summary>
-            <p className="mt-3 leading-relaxed text-secondary-text">New entries, edits and removal requests go to an administrator for review. Keep the reference shown after submitting. Your suggestions become visible when approved.</p>
-          </details>
+          <ContributorAccessPanel access={access} pending={pending} feedback={feedback?.target === "access" ? feedback : null} onRequest={() => void requestAccess()} onRetry={() => { setFeedback((current) => current?.target === "access" ? null : current); setAccessRevision((revision) => revision + 1); }} />
         </div>
 
         <div className="order-1 min-w-0 rounded-2xl border border-divider bg-surface desktop:order-none desktop:col-start-1 desktop:row-start-1">
@@ -296,7 +263,7 @@ const Contribute = () => {
                   <fieldset><legend className="text-xs font-medium text-secondary-text">Travel modes</legend><div className="mt-2 flex flex-wrap gap-2">{modes.map((mode) => <label key={mode.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-divider px-3 text-xs"><input type="checkbox" name="transport_mode" value={mode.id} checked={draft.transport_mode.includes(mode.id)} onChange={(event) => { event.currentTarget.setCustomValidity(""); updateDraft({ transport_mode: event.currentTarget.checked ? [...draft.transport_mode, mode.id] : draft.transport_mode.filter((id) => id !== mode.id) }); }} className="size-4 accent-primary" />{mode.name}</label>)}</div>{modesLoading && <p role="status" className="mt-3 text-xs text-secondary-text">Loading travel modes…</p>}{modesError && <p role="alert" className="mt-2 text-xs text-error-text">{modesError} <button type="button" onClick={() => setModesRevision((value) => value + 1)} className="min-h-8 font-semibold underline">Retry</button></p>}{!modesLoading && !modesError && !modes.length && <p className="mt-2 text-xs text-secondary-text">No travel modes are available yet.</p>}</fieldset>
                   </fieldset>
                 </>}
-                {section === "place" && <><fieldset data-step={0} hidden={step !== 0} className="space-y-5"><LocationFields field={field} /></fieldset><fieldset data-step={1} hidden={step !== 1} className="space-y-5">{placeDetails}</fieldset></>}
+                {section === "place" && <><fieldset data-step={0} hidden={step !== 0} className="space-y-5"><LocationFields field={field} /></fieldset><fieldset data-step={1} hidden={step !== 1} className="space-y-5"><PlaceDetailsFields field={field} placeTypes={placeTypes} /></fieldset></>}
                 {section === "report" && <fieldset data-step={0} className="space-y-5">
                   <Field label="What needs an update?"><select value={reportType} onChange={(event) => { setReportType(event.target.value as ContributionTarget); resetStep(); }} className={fieldClass}><option value="stop">A stop</option><option value="place">A place</option><option value="route">A route</option></select></Field>
                   {reportType === "route" ? <Field label="Route reference"><input {...field("targetId")} required pattern={uuidPattern} placeholder="Route reference from your journey" title="Enter the complete route reference ID" className={fieldClass} /><span className="mt-1.5 block text-[10px] font-normal">Open a journey and use “Report this route”, or paste its route reference.</span></Field> : <Field label={reportType === "stop" ? "Choose a stop" : "Choose a place"}><select {...field("targetId")} required className={fieldClass}><option value="" disabled>Select an entry</option>{initialId && initialTarget === reportType && !targets.some((target) => target.id === initialId) && <option value={initialId}>Selected {reportType}</option>}{targets.map((target) => <option key={target.id} value={target.id}>{target.name} · {target.latitude.toFixed(4)}, {target.longitude.toFixed(4)}</option>)}</select></Field>}
@@ -307,15 +274,15 @@ const Contribute = () => {
                   <fieldset data-step={0} hidden={step !== 0} className="space-y-5">
                   <Field label="I want to"><select value={manageAction} onChange={(event) => { setManageAction(event.target.value as "edit" | "archive"); resetStep(); }} className={fieldClass}><option value="edit">Edit a place I created</option><option value="archive">Request removal of my submission</option></select></Field>
                   {manageAction === "edit" ? <>
-                    {ownPlaces.length > 0 && <Field label="Your places on the map"><select value={editPlaceId} onChange={(event) => { setEditPlaceId(event.target.value); resetStep(); }} className={fieldClass}><option value="">Use a submission reference</option>{ownPlaces.map((place) => <option value={place.id} key={place.id}>{place.name}</option>)}</select></Field>}
+                    {places.length > 0 && <Field label="Prefill from a published place"><select value={editPlaceId} onChange={(event) => { setEditPlaceId(event.target.value); resetStep(); }} className={fieldClass}><option value="">Use a submission reference</option>{places.map((place) => <option value={place.id} key={place.id}>{place.name}</option>)}</select></Field>}
                     <Field label="Place reference"><input {...field("targetId")} required pattern={uuidPattern} placeholder="Reference from your place submission" title="Enter the complete place reference ID" className={fieldClass} /></Field>
                   </> : <>
                     <Field label="Submission type"><select value={manageType} onChange={(event) => { setManageType(event.target.value as ContributionTarget); resetStep(); }} className={fieldClass}><option value="stop">Stop</option><option value="route">Route</option><option value="place">Place</option></select></Field>
                     <Field label="Submission reference"><input {...field("targetId")} required pattern={uuidPattern} placeholder="Reference from your original submission" title="Enter the complete submission reference ID" className={fieldClass} /></Field>
                   </>}
-                  <p className="text-[11px] leading-relaxed text-secondary-text">You can manage entries you submitted. To suggest a change to someone else’s entry, report an issue instead.</p>
+                  <p className="text-[11px] leading-relaxed text-secondary-text">Choose a place you created; ownership is checked when you send. Use its reference for an inactive entry. To suggest a change to someone else’s entry, report an issue instead.</p>
                   </fieldset>
-                  {manageAction === "edit" ? <><fieldset data-step={1} hidden={step !== 1} className="space-y-5"><LocationFields field={field} /></fieldset><fieldset data-step={2} hidden={step !== 2} className="space-y-5">{placeDetails}</fieldset></> : <fieldset data-step={1} hidden={step !== 1} className="space-y-5"><Field label="Why should it be removed?"><textarea {...field("reason")} required minLength={15} maxLength={256} rows={3} placeholder="Explain why this entry should be removed." className={`${fieldClass} resize-y py-3`} /><span className="mt-1.5 block text-[10px] font-normal">15–256 characters.</span></Field></fieldset>}
+                  {manageAction === "edit" ? <><fieldset data-step={1} hidden={step !== 1} className="space-y-5"><LocationFields field={field} /></fieldset><fieldset data-step={2} hidden={step !== 2} className="space-y-5"><PlaceDetailsFields field={field} placeTypes={placeTypes} /></fieldset></> : <fieldset data-step={1} hidden={step !== 1} className="space-y-5"><Field label="Why should it be removed?"><textarea {...field("reason")} required minLength={15} maxLength={256} rows={3} placeholder="Explain why this entry should be removed." className={`${fieldClass} resize-y py-3`} /><span className="mt-1.5 block text-[10px] font-normal">15–256 characters.</span></Field></fieldset>}
                 </>}
               </fieldset>
               {needsLocation && !city && <p role="status" className="text-xs text-secondary-text">{loading ? "Loading your city…" : "The city catalogue is needed before submitting. Retry loading it above."}</p>}

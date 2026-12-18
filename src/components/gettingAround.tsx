@@ -60,7 +60,7 @@ const GettingAround = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) =>
 
       <div className="min-w-0">
         <m.article id="about" className="story-section relative flex min-h-[340px] scroll-mt-3 flex-col items-start justify-center border-b border-divider px-2 py-[35px] first:pt-[30px] last:border-b-0 tablet:min-h-[360px] tablet:scroll-mt-2.5 tablet:px-0 tablet:py-[42px] tablet:first:pt-2" initial={reveal} whileInView={{ y: 0 }} transition={{ duration: 0.45 }} viewport={{ amount: 0.3 }}>
-          <MapPinned className="mb-[18px] text-primary" size={27} strokeWidth={1.5} aria-hidden="true" />
+          <span className="mb-[18px] grid size-12 place-items-center rounded-2xl bg-selected-item text-primary"><MapPinned size={25} strokeWidth={1.5} aria-hidden="true" /></span>
           <span className="eyebrow text-[10px]">About Hitch Hiker</span>
           <h2 className="mt-3.5 text-[clamp(29px,7vw,36px)] leading-[1.14] font-semibold tracking-[-0.05em] tablet:text-[31px] desktop:text-[clamp(29px,3vw,38px)]">A little less guessing.<br />A little more going.</h2>
           <p className="mt-[18px] max-w-[480px] text-base leading-[1.75] tracking-[-0.01em] text-secondary-text tablet:mt-5 tablet:max-w-[410px]">Finding your way across Abuja should feel familiar. Hitch Hiker brings public transport routes, estimated fares, and boarding points into one place.</p>
@@ -68,7 +68,7 @@ const GettingAround = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) =>
         </m.article>
 
         <m.article id="register" className="story-section relative flex min-h-[340px] scroll-mt-3 flex-col items-start justify-center border-b border-divider px-2 py-[35px] first:pt-[30px] last:border-b-0 tablet:min-h-[360px] tablet:scroll-mt-2.5 tablet:px-0 tablet:py-[42px] tablet:first:pt-2" initial={reveal} whileInView={{ y: 0 }} transition={{ duration: 0.45 }} viewport={{ amount: 0.3 }}>
-          <Bookmark className="mb-[18px] text-primary" size={27} strokeWidth={1.5} aria-hidden="true" />
+          <span className="mb-[18px] grid size-12 place-items-center rounded-2xl bg-accent-warm-soft text-accent-warm"><Bookmark size={25} strokeWidth={1.5} aria-hidden="true" /></span>
           <span className="eyebrow text-[10px]">Your everyday routes</span>
           <h2 className="mt-3.5 text-[clamp(29px,7vw,36px)] leading-[1.14] font-semibold tracking-[-0.05em] tablet:text-[31px] desktop:text-[clamp(29px,3vw,38px)]">Some journeys<br />are worth keeping.</h2>
           <p className="mt-[18px] max-w-[480px] text-base leading-[1.75] tracking-[-0.01em] text-secondary-text tablet:mt-5 tablet:max-w-[410px]">The commute. The weekend visit. The way back home. Create an account to save your trips and pick up where you left off.</p>
@@ -78,7 +78,7 @@ const GettingAround = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) =>
         </m.article>
 
         <m.article id="contribute" className="story-section relative flex min-h-[340px] scroll-mt-3 flex-col items-start justify-center border-b border-divider px-2 py-[35px] first:pt-[30px] last:border-b-0 tablet:min-h-[360px] tablet:scroll-mt-2.5 tablet:px-0 tablet:py-[42px] tablet:first:pt-2" initial={reveal} whileInView={{ y: 0 }} transition={{ duration: 0.45 }} viewport={{ amount: 0.3 }}>
-          <UsersRound className="mb-[18px] text-primary" size={27} strokeWidth={1.5} aria-hidden="true" />
+          <span className="mb-[18px] grid size-12 place-items-center rounded-2xl bg-accent-teal-soft text-accent-teal"><UsersRound size={25} strokeWidth={1.5} aria-hidden="true" /></span>
           <span className="eyebrow text-[10px]">Built with the city</span>
           <h2 className="mt-3.5 text-[clamp(29px,7vw,36px)] leading-[1.14] font-semibold tracking-[-0.05em] tablet:text-[31px] desktop:text-[clamp(29px,3vw,38px)]">You know a way.<br />Help someone find it.</h2>
           <p className="mt-[18px] max-w-[480px] text-base leading-[1.75] tracking-[-0.01em] text-secondary-text tablet:mt-5 tablet:max-w-[410px]">A new stop? A route that’s changed? Share what you know and help make the next person’s journey a little easier.</p>

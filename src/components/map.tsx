@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { Flag, LoaderCircle, LocateFixed, MapPin, Minus, Plus, RotateCcw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { BusFront, Flag, LoaderCircle, LocateFixed, MapPin, Minus, Plus, RotateCcw } from "lucide-react";
 import { loadMapEngine } from "../common/mapEngine";
+import { getJourneyStops } from "../common/journeyStops";
+import { journeyLeg } from "../common/journeyLeg";
 import type { LeafletMap, MapEngine } from "../common/mapEngine";
 import type { Coordinates, MapSelection, Place, RouteBlock, TransitStop } from "../interfaces/transit";
 import BusStopIcon from "./busStopIcon";
@@ -35,6 +37,8 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
   const [tileError, setTileError] = useState(false);
   const [locating, setLocating] = useState(false);
   const [revision, setRevision] = useState(0);
+  const journeyStops = useMemo(() => getJourneyStops(blocks), [blocks]);
+  const lastStop = journeyStops.reduce((last, stop) => Math.max(last, ...stop.orders), 0);
 
   useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
 
@@ -72,7 +76,7 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
   useEffect(() => {
     const map = mapRef.current;
     const engine = engineRef.current;
-    if (!ready || !map || !engine) return;
+    if (!ready || !map || !engine || blocks.length) return;
     const layer = engine.layerGroup().addTo(map);
     const draw = () => {
       layer.clearLayers();
@@ -111,7 +115,7 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
     draw();
     map.on("moveend zoomend", draw);
     return () => { map.off("moveend zoomend", draw); layer.clearLayers(); layer.remove(); };
-  }, [ready, stops, places, selected]);
+  }, [ready, stops, places, selected, blocks.length]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -140,29 +144,38 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
     
     if (!ready || !map || !engine || !elementRef.current || !blocks.length) return;
     const layer = engine.layerGroup().addTo(map);
-    const allPoints: Coordinates[] = [];
+    const allPoints: Coordinates[] = journeyStops.map((stop) => stop.coordinates);
     const colors = getComputedStyle(elementRef.current);
     const routeColor = colors.getPropertyValue("--map-route-color").trim();
     const walkingColor = colors.getPropertyValue("--map-walking-color").trim();
     const haloColor = colors.getPropertyValue("--map-route-halo").trim();
     blocks.forEach((block) => {
       if (block.route_geometry.length < 2) return;
-      const walk = block.route?.transport_modes?.some((mode) => mode.toLowerCase() === "walk");
+      const walk = journeyLeg(block).walking;
       engine.polyline(block.route_geometry, { color: haloColor, weight: 9, opacity: 0.9 }).addTo(layer);
       engine.polyline(block.route_geometry, { color: walk ? walkingColor : routeColor, weight: walk ? 4 : 5, dashArray: walk ? "5 8" : undefined, lineCap: "round" }).addTo(layer);
       allPoints.push(...block.route_geometry);
     });
+    journeyStops.forEach((stop) => {
+      const template = templatesRef.current?.querySelector(stop.isOrigin ? ".journey-origin" : stop.isDestination ? ".journey-destination" : ".journey-intermediate");
+      if (!template) return;
+      const html = template.cloneNode(true) as HTMLElement;
+      const number = html.querySelector(".journey-stop-number");
+      if (number) number.textContent = stop.orders.join(", ");
+      const position = stop.isOrigin && stop.isDestination ? "Start and finish" : stop.isOrigin ? "Start" : stop.isDestination ? "Finish" : "Stop";
+      const title = `${stop.orders.join(", ")} · ${stop.name} (${position.toLowerCase()})`;
+      const label = document.createElement("span");
+      label.textContent = title;
+      engine.marker(stop.coordinates, {
+        icon: engine.divIcon({ html, className: "transit-map-marker", iconSize: [52, 44], iconAnchor: [26, 22], tooltipAnchor: [0, -18] }),
+        title, alt: title, keyboard: true, zIndexOffset: stop.isOrigin || stop.isDestination ? 2200 : 2000,
+      }).bindTooltip(label, { direction: "top", className: "transit-map-label" }).addTo(layer);
+    });
     if (allPoints.length) {
-      [allPoints[0], allPoints[allPoints.length - 1]].forEach((point, index) => {
-        const template = templatesRef.current?.querySelector(index ? ".journey-destination" : ".journey-origin");
-        if (!template) return;
-        const html = template.cloneNode(true) as HTMLElement;
-        engine.marker(point, { icon: engine.divIcon({ html, className: "transit-map-marker", iconSize: [36, 36], iconAnchor: [18, 18] }), title: index ? "Destination" : "Starting point", zIndexOffset: 2000 }).addTo(layer);
-      });
       map.fitBounds(allPoints, { paddingTopLeft: [35, 65], paddingBottomRight: [35, window.matchMedia("(max-width: 759px)").matches ? map.getSize().y * 0.5 : 35], maxZoom: 15, animate: false });
     }
     return () => { layer.clearLayers(); layer.remove(); };
-  }, [ready, blocks, resolvedTheme]);
+  }, [ready, blocks, journeyStops, resolvedTheme]);
 
   const locate = () => {
     if (!navigator.geolocation) { setLocationError("Location isn’t available in this browser."); return; }
@@ -176,7 +189,13 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
 
   return (
     <div className="transit-map relative isolate h-full min-h-0 w-full bg-map-land" role="region" aria-label="Interactive map of Abuja">
-      <div ref={templatesRef} hidden aria-hidden="true"><BusStopIcon /><span className="place-map-pin"><MapPin size={21} strokeWidth={1.7} /></span><span className="journey-map-pin journey-origin"><MapPin size={19} /></span><span className="journey-map-pin journey-destination"><Flag size={19} /></span></div>
+      <div ref={templatesRef} hidden aria-hidden="true">
+        <BusStopIcon />
+        <span className="place-map-pin"><MapPin size={21} strokeWidth={1.7} /></span>
+        <span className="journey-stop-marker journey-origin"><MapPin size={15} /><span className="journey-stop-number" /></span>
+        <span className="journey-stop-marker journey-intermediate"><BusFront size={15} /><span className="journey-stop-number" /></span>
+        <span className="journey-stop-marker journey-destination"><Flag size={15} /><span className="journey-stop-number" /></span>
+      </div>
       <div ref={elementRef} className="absolute inset-0 z-0 h-full w-full" />
       {!ready && <div className="absolute inset-0 z-10 grid grid-rows-[60%_40%] place-items-center bg-map-land px-8 text-center tablet:grid-rows-1">
         {error ? <div><p className="max-w-xs text-sm leading-relaxed text-secondary-text" role="alert">{error}</p><button className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary" onClick={() => { setError(""); setRevision((value) => value + 1); }}><RotateCcw size={16} aria-hidden="true" />Try again</button></div> : <p className="flex items-center gap-2 text-sm text-secondary-text" role="status"><LoaderCircle size={18} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />Opening the map…</p>}
@@ -188,6 +207,7 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
         </div>
         <button className="grid size-11 place-items-center rounded-xl border border-divider bg-surface text-primary shadow-sm hover:bg-page disabled:opacity-60" aria-label="Show my location" disabled={locating || !ready} onClick={locate}>{locating ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <LocateFixed size={20} aria-hidden="true" />}</button>
       </div>
+      {ready && lastStop > 0 && <p className="pointer-events-none absolute bottom-[calc(var(--mobile-panel-height,0px)_+_16px)] left-4 z-10 max-w-[calc(100%_-_88px)] rounded-lg border border-divider bg-surface/95 px-3 py-2 text-xs text-secondary-text shadow-sm tablet:bottom-5 tablet:left-5"><span className="font-semibold text-primary">{lastStop > 1 ? `Stops 1–${lastStop}` : "Journey stop 1"}</span><span className="ml-2">Follow the numbers</span></p>}
       {(locationError || tileError) && <p role="alert" className="absolute top-[145px] right-4 left-4 z-20 rounded-xl border border-divider bg-surface p-3 text-xs leading-relaxed text-secondary-text tablet:top-4 tablet:right-[72px] tablet:left-auto tablet:max-w-xs">{locationError || "Map tiles couldn’t load. Stops and routes are still available."}</p>}
     </div>
   );
