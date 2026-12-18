@@ -3,7 +3,7 @@ import { Toaster } from "react-hot-toast";
 import { lazy, Suspense, useState } from "react";
 
 // components
-import Nav from "./components/nav";
+import Nav from "./components/nav.component";
 import DashboardRoute from "./components/dashboardRoute";
 import FeatureDialog from "./components/featureDialog";
 import type { Feature } from "./components/featureDialog";
