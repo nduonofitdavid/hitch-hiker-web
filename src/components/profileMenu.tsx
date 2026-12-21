@@ -1,12 +1,23 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { HandHelping, LayoutDashboard, LogOut, X, Pencil, Settings, ShieldCheck } from "lucide-react";
+import {
+  HandHelping,
+  LayoutDashboard,
+  LogOut,
+  X,
+  Pencil,
+  Settings,
+  ShieldCheck,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { getAvatar } from "../common/avatar";
 import useAuth from "../hooks/useAuth";
 import { createPortal } from "react-dom";
 
-
-const ProfileMenu = ({placement = "header"}: {placement?: "header" | "sidebar"}) => {
+const ProfileMenu = ({
+  placement = "header",
+}: {
+  placement?: "header" | "sidebar";
+}) => {
   const { user, signOut } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -26,7 +37,9 @@ const ProfileMenu = ({placement = "header"}: {placement?: "header" | "sidebar"})
     if (!isOpen) return;
 
     const mobileSheet = mobileSheetRef.current;
-    const isMobile = mobileSheet !== null && window.getComputedStyle(mobileSheet).display !== "none";
+    const isMobile =
+      mobileSheet !== null &&
+      window.getComputedStyle(mobileSheet).display !== "none";
 
     if (isMobile) {
       closeButtonRef.current?.focus();
@@ -42,7 +55,11 @@ const ProfileMenu = ({placement = "header"}: {placement?: "header" | "sidebar"})
 
     const closeOutside = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (containerRef.current?.contains(target) || mobileSheetRef.current?.contains(target))  return;
+      if (
+        containerRef.current?.contains(target) ||
+        mobileSheetRef.current?.contains(target)
+      )
+        return;
       closeMenu();
     };
 
@@ -57,7 +74,7 @@ const ProfileMenu = ({placement = "header"}: {placement?: "header" | "sidebar"})
       if (event.key === "Tab" && isMobile && mobileSheetRef.current) {
         const focusableElements =
           mobileSheetRef.current.querySelectorAll<HTMLElement>(
-            'a[href], button:not([disabled])',
+            "a[href], button:not([disabled])",
           );
 
         if (!focusableElements.length) return;
@@ -93,13 +110,17 @@ const ProfileMenu = ({placement = "header"}: {placement?: "header" | "sidebar"})
     user.email,
   );
 
-  const itemClass = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-[13px] text-secondary-text transition-colors hover:bg-page hover:text-primary focus-visible:-outline-offset-2";
+  const itemClass =
+    "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-secondary-text transition-colors hover:bg-page hover:text-primary focus-visible:-outline-offset-2";
 
   // Shared menu content for desktop and mobile.
   const renderMenuContent = (isMobile = false) => (
     <>
-      <div className="m-1 flex items-center gap-3 rounded-xl border border-divider/70 bg-page p-3">
-        <span className={`grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold ${colorClassName}`} aria-hidden="true">
+      <div className="m-1 mb-2 flex items-center gap-3 rounded-2xl bg-page p-3">
+        <span
+          className={`grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold ${colorClassName}`}
+          aria-hidden="true"
+        >
           {initials}
         </span>
 
@@ -108,7 +129,10 @@ const ProfileMenu = ({placement = "header"}: {placement?: "header" | "sidebar"})
             {name}
           </p>
 
-          <p className="mt-0.5 truncate text-xs text-secondary-text" title={user.email}>
+          <p
+            className="mt-0.5 truncate text-xs text-secondary-text"
+            title={user.email}
+          >
             {user.email}
           </p>
         </div>
@@ -157,11 +181,7 @@ const ProfileMenu = ({placement = "header"}: {placement?: "header" | "sidebar"})
         </Link>
 
         {user.is_superuser === true && (
-          <Link
-            to="/admin"
-            className={itemClass}
-            onClick={closeMenu}
-          >
+          <Link to="/admin" className={itemClass} onClick={closeMenu}>
             <ShieldCheck size={17} strokeWidth={1.6} aria-hidden="true" />
             Administration
           </Link>
@@ -203,13 +223,19 @@ const ProfileMenu = ({placement = "header"}: {placement?: "header" | "sidebar"})
               role="dialog"
               aria-modal="true"
               aria-labelledby={`${menuId}-title`}
-              className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl border-t border-divider/80 bg-surface px-3 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-[0_-12px_48px_#192b3424]"
+              className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-surface px-3 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-[0_-12px_48px_#192b3424]"
             >
               {/* Sheet header */}
               <div className="mb-3 flex items-center justify-between px-2">
                 <div>
-                  <div className="mb-3 h-1 w-10 rounded-full bg-divider" aria-hidden="true"/>
-                  <h2 id={`${menuId}-title`} className="text-base font-semibold">
+                  <div
+                    className="mb-3 h-1 w-10 rounded-full bg-divider"
+                    aria-hidden="true"
+                  />
+                  <h2
+                    id={`${menuId}-title`}
+                    className="text-base font-semibold"
+                  >
                     Your account
                   </h2>
                 </div>
@@ -239,24 +265,29 @@ const ProfileMenu = ({placement = "header"}: {placement?: "header" | "sidebar"})
         <button
           ref={triggerRef}
           type="button"
-          className={`grid size-11 place-items-center rounded-full border-[3px] border-surface text-sm font-semibold shadow-[0_0_0_1px_var(--color-divider)] transition-shadow hover:shadow-[0_0_0_3px_var(--color-divider)] ${colorClassName}`}
+          className={`peer grid size-10 place-items-center rounded-full text-[13px] font-semibold leading-none transition-opacity duration-200 hover:opacity-85 focus-visible:outline-none ${colorClassName}`}
           aria-label={`Open account for ${name}`}
           aria-expanded={isOpen}
           aria-controls={
-            isOpen
-              ? `${menuId}-dropdown ${menuId}-mobile`
-              : undefined
+            isOpen ? `${menuId}-dropdown ${menuId}-mobile` : undefined
           }
           onClick={() => setIsOpen((previous) => !previous)}
         >
           {initials}
         </button>
 
+        {/* Keyboard focus ring. It takes the surrounding text colour, so it
+            reads on both the black and the white bar. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-[5px] rounded-full border-2 border-current opacity-0 transition-opacity duration-150 peer-focus-visible:opacity-100"
+        />
+
         {/* Desktop dropdown */}
         {isOpen && (
           <div
             id={`${menuId}-dropdown`}
-            className={`absolute z-50 hidden w-[min(320px,calc(100vw_-_40px))] rounded-2xl border border-divider/80 bg-surface p-2 shadow-[0_12px_48px_#192b3424] tablet:block ${
+            className={`absolute z-50 hidden w-[min(320px,calc(100vw_-_40px))] rounded-3xl bg-surface p-2 shadow-[0_16px_56px_rgba(0,0,0,0.16)] tablet:block ${
               placement === "sidebar"
                 ? "bottom-0 left-[calc(100%_+_18px)]"
                 : "top-[calc(100%_+_14px)] right-0"

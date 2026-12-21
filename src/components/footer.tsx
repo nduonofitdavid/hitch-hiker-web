@@ -1,28 +1,67 @@
+import { assets } from "../assets/assets";
 import type { Feature } from "./featureDialog";
 
-const Footer = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void }) => {
+const linkClass =
+  "inline-flex min-h-11 items-center text-sm text-white/60 transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
+const Footer = ({
+  onOpenFeature,
+}: {
+  onOpenFeature: (feature: Feature) => void;
+}) => {
   return (
-    <footer className="page-container flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-divider pt-4 pb-[25px] text-xs text-secondary-text tablet:flex-nowrap tablet:justify-start tablet:gap-8 tablet:pt-[18px] tablet:pb-8">
-      <span className="mb-[5px] basis-full text-[11px] tablet:mr-auto tablet:mb-0 tablet:basis-auto tablet:text-xs">Made for the everyday journey.</span>
-      <nav className="flex gap-[25px] tablet:gap-7" aria-label="Footer navigation">
-        <a
-          className="inline-flex min-h-11 items-center underline-offset-5 hover:text-primary hover:underline"
-          href="https://github.com/nduonofitdavid/hitch-hiker-web"
-          target="_blank"
-          rel="noreferrer"
+    <footer data-nav-theme="dark" className="bg-black text-white">
+      <div
+        className="
+          mx-auto flex w-full max-w-[1200px] flex-col gap-6
+          border-t border-white/10
+          px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-10
+          sm:px-8
+          md:flex-row md:items-center md:justify-between md:gap-10
+          lg:px-12
+        "
+      >
+        <div>
+          <div className="flex items-center gap-2">
+            <img src={assets.logoPlainWhite} alt="hitch hiker logo" width={30} />
+            <p className="text-base font-semibold tracking-[-0.02em]">
+              Hitch Hiker
+            </p>
+          </div>
+          <p className="mt-1 text-sm text-white/55">
+            Made for the everyday journey.
+          </p>
+        </div>
+
+        <nav
+          aria-label="Footer navigation"
+          className="-my-2 flex flex-wrap items-center gap-x-7"
         >
-          GitHub<span className="sr-only"> (opens in a new tab)</span>
-        </a>
-        <a
-          className="inline-flex min-h-11 items-center underline-offset-5 hover:text-primary hover:underline"
-          href="https://www.openstreetmap.org/copyright"
-          target="_blank"
-          rel="noreferrer"
-        >
-          OpenStreetMap<span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      </nav>
-      <button className="inline-flex min-h-11 items-center underline-offset-5 hover:text-primary hover:underline" onClick={() => onOpenFeature("privacy")}>Privacy</button>
+          <a
+            className={linkClass}
+            href="https://github.com/nduonofitdavid/hitch-hiker-web"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <a
+            className={linkClass}
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noreferrer"
+          >
+            OpenStreetMap<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <button
+            type="button"
+            className={linkClass}
+            onClick={() => onOpenFeature("privacy")}
+          >
+            Privacy
+          </button>
+        </nav>
+      </div>
     </footer>
   );
 };

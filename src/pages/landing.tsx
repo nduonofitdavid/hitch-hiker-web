@@ -1,36 +1,79 @@
-import { ArrowRight } from "lucide-react";
 import { domAnimation, LazyMotion, MotionConfig } from "motion/react";
 import Footer from "../components/footer";
-import GettingAround from "../components/gettingAround";
 import type { Feature } from "../components/featureDialog";
 import Hero from "../components/hero.component";
-import Reveal from "../components/reveal.component";
 import ProductInfo from "../components/productinfo.component";
 import Coverage from "../components/coverage.component";
+import About from "../components/about.component";
+import LandingContribute from "../components/landingcontribute.component";
+import Faq from "../components/faq.component";
+import ScrollFade from "../components/scrollfade.component";
 
-const Landing = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void }) => (
+type OpenFeature = (feature: Feature) => void;
+
+const Closing = ({ onOpenFeature }: { onOpenFeature: OpenFeature }) => (
+  <section
+    aria-labelledby="planner-title"
+    data-nav-theme="dark"
+    className="relative -mt-8 rounded-t-[2rem] bg-black text-white sm:-mt-10 sm:rounded-t-[2.5rem]"
+  >
+    <div
+      className="
+        mx-auto w-full max-w-[1200px]
+        px-5 py-[clamp(72px,11vw,152px)]
+        sm:px-8
+        lg:px-12
+      "
+    >
+      <h2
+        id="planner-title"
+        className="text-[clamp(2rem,1rem+4.2vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.045em]"
+      >
+        <span className="block">The city is yours.</span>
+        <span className="block">Find your way through it.</span>
+      </h2>
+
+      <button
+        type="button"
+        onClick={() => onOpenFeature("planner")}
+        className="mt-10 inline-flex h-12 items-center rounded-full bg-white px-7 text-[15px] font-medium text-black transition-colors duration-200 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+      >
+        Let’s plan a trip
+      </button>
+    </div>
+  </section>
+);
+
+const Landing = ({ onOpenFeature }: { onOpenFeature: OpenFeature }) => (
   <LazyMotion features={domAnimation}>
     <MotionConfig reducedMotion="user">
       <main id="main-content" className="bg-black">
-        <Reveal>
-          <Hero />
-        </Reveal>
-        <ProductInfo />
-        <Coverage />
-        <GettingAround onOpenFeature={onOpenFeature} />
+        <Hero />
 
-        <section className="page-container relative mb-[38px] flex flex-col items-start justify-between gap-[25px] overflow-hidden rounded-xl border border-primary/10 bg-linear-to-br from-selected-item to-cta-surface px-[25px] pt-8 pb-[60px] tablet:mb-[70px] tablet:flex-row tablet:items-center tablet:gap-8 tablet:rounded-2xl tablet:px-9 tablet:pt-[38px] tablet:pb-[66px] desktop:px-[52px] desktop:pt-12 desktop:pb-[75px]" aria-labelledby="planner-title">
-          <div>
-            <span className="eyebrow">Where are you headed?</span>
-            <h2 className="mt-[15px] text-[clamp(28px,7.3vw,38px)] leading-[1.12] font-semibold tracking-[-0.055em] tablet:mt-[18px] tablet:text-[clamp(30px,3.7vw,46px)]" id="planner-title">
-              The city is yours.<br />Find your way through it.
-            </h2>
-          </div>
-          <button className="button-primary min-w-[205px] shrink-0 tablet:min-w-0" onClick={() => onOpenFeature("planner")}>
-            Let’s plan a trip <ArrowRight size={21} aria-hidden="true" />
-          </button>
-        </section>
+        <About />
+
+        <ScrollFade
+          className="-mt-8 sm:-mt-10"
+          stickyClassName="rounded-t-[2rem] sm:rounded-t-[2.5rem]"
+        >
+          <ProductInfo />
+        </ScrollFade>
+
+        <Coverage />
+
+        <div
+          data-nav-theme="dark"
+          className="relative -mt-8 rounded-t-[2rem] bg-black sm:-mt-10 sm:rounded-t-[2.5rem]"
+        >
+          
+        </div>
+
+        <LandingContribute onOpenFeature={onOpenFeature} />
+        <Faq />
+
+        <Closing onOpenFeature={onOpenFeature} />
       </main>
+
       <Footer onOpenFeature={onOpenFeature} />
     </MotionConfig>
   </LazyMotion>

@@ -1,66 +1,102 @@
+import { useRef } from "react";
+import { Link } from "react-router";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import TextPlugin from "gsap/TextPlugin";
 
 import TwoPhones from "./twophones.component";
-gsap.registerPlugin(TextPlugin);
 
 const Hero = () => {
-  useGSAP(() => {
-    gsap.fromTo(".stagger-me", {
-      opacity: 0,
-      y: 20,
-    }, {
-      opacity: 1,
-      y: 0,
-      duration: 0.4,
-      stagger: 0.1
-    });
-  }, []);
+  const scope = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+        tl.from(".hero-line", { yPercent: 110, duration: 1, stagger: 0.09 })
+          .from(
+            ".hero-fade",
+            { autoAlpha: 0, duration: 0.7, stagger: 0.1 },
+            "-=0.55",
+          )
+          .from(".hero-phones", { autoAlpha: 0, x: 32, duration: 1.1 }, "<");
+      });
+
+      return () => mm.revert();
+    },
+    { scope },
+  );
+
   return (
     <section
-      className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-black text-white">
-      <div className="mx-auto flex min-h-[100svh] w-full max-w-[1280px] flex-col items-center justify-center px-5 pb-10 pt-24 sm:px-8 sm:pt-28 lg:flex-row  lg:pl-32 lg:py-16">
-        {/* Hero Content */}
-        <div className="relative z-20 mt-20 lg:mt-0 w-full max-w-[420px] text-center lg:w-[390px] lg:shrink-0 lg:text-left">
+      ref={scope}
+      aria-labelledby="hero-heading"
+      data-nav-theme="dark"
+      className="relative isolate overflow-hidden bg-black text-white"
+    >
+      {/* A faint pool of light behind the phones */}
+      <div
+        aria-hidden="true"
+        className="
+          pointer-events-none absolute -right-[10%] top-1/2 -z-10
+          h-[80%] w-[70%] -translate-y-1/2
+          bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.08)_0%,transparent_65%)]
+        "
+      />
+
+      <div
+        className="
+          mx-auto grid min-h-svh w-full max-w-[1200px]
+          grid-cols-1 content-center items-center gap-y-12
+          px-5 pb-[clamp(64px,10svh,112px)] pt-[clamp(96px,16svh,144px)]
+          sm:px-8
+          lg:px-12
+          sm:landscape:grid-cols-12 sm:landscape:gap-x-8
+        "
+      >
+        {/* Words */}
+        <div className="max-w-[34rem] sm:landscape:col-span-6">
           <h1
-            className="stagger-me text-4xl font-bold uppercase leading-[1.08] tracking-[-0.045em] sm:text-5xl lg:text-[48px]">
-            Find Your Way
-            <br />
-            Around
+            id="hero-heading"
+            className="text-[clamp(2.75rem,1rem+5.6vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.05em]"
+          >
+            <span className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
+              <span className="hero-line block">Find your</span>
+            </span>
+            <span className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
+              <span className="hero-line block">way around.</span>
+            </span>
           </h1>
 
-          <p className="stagger-me mx-auto mt-3 max-w-[390px] text-[13px] leading-[1.7] text-white/80 sm:text-sm lg:mx-0">
-            Discover public transport connections, plan your journey, and know
-            where to board, transfer and get off.
+          <p className="hero-fade mt-6 max-w-[27rem] text-[clamp(1.0625rem,0.97rem+0.4vw,1.25rem)] leading-[1.5] text-white/70">
+            Plan a public transport journey and know where to board, transfer
+            and get off. Built for Nigerian cities, starting with Abuja.
           </p>
 
-          <p className="stagger-me mt-1.5 text-[11px] text-white/65 sm:text-xs">
-            Built for Nigerian cities, starting with Abuja.
-          </p>
+          <div className="hero-fade mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <Link
+              to="/dashboard"
+              className="inline-flex h-12 items-center rounded-full bg-white px-7 text-[15px] font-medium text-black transition-colors duration-200 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              Plan a journey
+            </Link>
 
-          {/* CTA Buttons */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-            <a href="/dashboard" className="inline-flex min-h-[38px] items-center gap-3 rounded-[5px] bg-[#17446d] px-4 text-[11px] font-medium text-white transition-colors hover:bg-[#205985]">
-              Plan a Journey
-              <span aria-hidden="true">→</span>
-            </a>
-
-            <a href="#coverage" className="inline-flex min-h-[38px] items-center gap-3 rounded-[5px] bg-white px-4 text-[11px] font-medium text-black transition-colors hover:bg-gray-200">
-              Explore Coverage
-              <span aria-hidden="true">→</span>
+            <a
+              href="#coverage"
+              className="text-[15px] font-medium text-white/70 underline decoration-white/30 underline-offset-[6px] transition-colors duration-200 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              See where it works
             </a>
           </div>
         </div>
 
-        {/* Phone Mockups */}
-        <div
-          className="relative flex w-full min-w-0 items-center justify-center lg:flex-1">
+        {/* Phones */}
+        <div className="hero-phones relative min-w-0 sm:landscape:col-span-6">
           <TwoPhones />
         </div>
       </div>
-      
-      
     </section>
   );
 };
