@@ -1,14 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  LoaderCircle,
-  X,
-} from "lucide-react";
+import {AlertCircle, ArrowLeft, Eye, EyeOff, LoaderCircle, X} from "lucide-react";
 import { domAnimation, LazyMotion, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { assets } from "../assets/assets";
@@ -22,9 +14,6 @@ type SignInProps = {
   onSuccess: () => void;
   onChangeMode: (mode: "signin" | "signup") => void;
 };
-
-const inputClass =
-  "mt-2 h-11 w-full rounded-lg border border-divider bg-surface px-3.5 text-sm text-main-text shadow-xs outline-none transition-colors placeholder:text-input-outline/80 hover:border-input-outline/60 focus:border-primary focus:ring-3 focus:ring-primary/10 focus-visible:outline-none disabled:bg-page";
 
 const SignIn = ({ mode, onClose, onSuccess, onChangeMode }: SignInProps) => {
   const { signIn, signUp } = useAuth();
@@ -79,11 +68,8 @@ const SignIn = ({ mode, onClose, onSuccess, onChangeMode }: SignInProps) => {
     }
   };
 
-  const inputClass =
-    "block h-12 w-full rounded-xl bg-white/[0.07] px-4 text-[15px] text-white placeholder:text-white/40 transition-colors hover:bg-white/[0.1] focus:bg-white/[0.1] focus:outline-2 focus:-outline-offset-2 focus:outline-white disabled:cursor-not-allowed disabled:opacity-60";
-
-  const textLinkClass =
-    "font-medium text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:opacity-50";
+  const inputClass = "block h-12 w-full rounded-xl bg-white/[0.07] px-4 text-[15px] text-white placeholder:text-white/40 transition-colors hover:bg-white/[0.1] focus:bg-white/[0.1] focus:outline-2 focus:-outline-offset-2 focus:outline-white disabled:cursor-not-allowed disabled:opacity-60";
+  const textLinkClass = "font-medium text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:opacity-50";
 
   return (
     <dialog
