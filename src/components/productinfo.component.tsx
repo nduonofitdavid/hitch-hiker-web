@@ -35,6 +35,11 @@ const productFeatures = [
   },
 ] as const;
 
+/*
+ * Scroll timing for each slide. `y` values are multiples of the travel
+ * distance (so -1 means "full travel upwards") and are zeroed when the
+ * visitor prefers reduced motion.
+ */
 const slideTimings = [
   {
     input: [0, 0.045, 0.285, 0.375],
@@ -58,19 +63,28 @@ const slideTimings = [
 
 const TRAVEL_DISTANCE = 44;
 
+/*
+ * A line along the bottom edge of the screen that fills from left to right
+ * as the section plays. Thick enough to read, translucent so it stays quiet.
+ */
 const ScrollLine = ({ progress }: { progress: MotionValue<number> }) => {
-  const fill = useTransform(progress, [0, 1], [0, 1]);
+  // Fills completely by 94% of the scroll, then fades away over the last
+  // stretch, so it is already gone when the section lets go of the screen
+  // and never shows through the rounded corners of the next section.
+  const fill = useTransform(progress, [0, 0.94], [0, 1]);
+  const opacity = useTransform(progress, [0.94, 1], [1, 0]);
 
   return (
-    <div
+    <motion.div
       aria-hidden="true"
+      style={{ opacity }}
       className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-white/[0.14]"
     >
       <motion.span
         style={{ scaleX: fill }}
         className="block h-full w-full origin-left bg-white/50"
       />
-    </div>
+    </motion.div>
   );
 };
 

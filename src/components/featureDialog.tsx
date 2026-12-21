@@ -38,8 +38,8 @@ const FeatureDialog = ({ feature, onClose }: { feature: keyof typeof features | 
         <span className="eyebrow">On the way</span>
         <h2 className="mt-3.5 max-w-[330px] text-[32px] leading-[1.1] font-semibold tracking-[-0.04em]" id="feature-title">{content.title}</h2>
         <p className="mt-5 mb-[26px] text-base leading-[1.6] text-secondary-text" id="feature-description">{content.description}</p>
-        <button className="button-primary" onClick={onClose}>
-          Back to exploring <ArrowRight size={20} aria-hidden="true" />
+        <button className="bg-black flex items-center justify-evenly py-3 font-semibold w-[200px]  rounded-md" onClick={onClose}>
+          <span>Back to exploring</span> <ArrowRight size={20} aria-hidden="true" />
         </button>
       </div>}
     </dialog>
