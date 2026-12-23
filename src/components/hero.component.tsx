@@ -78,7 +78,7 @@ const Hero = () => {
           <div className="hero-fade mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
             <Link
               to="/dashboard"
-              className="inline-flex h-12 items-center rounded-full bg-white px-7 text-[15px] font-medium text-black transition-colors duration-200 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              className="inline-flex h-12 items-center rounded-full bg-action text-white px-7 text-[15px] font-medium text-black transition-colors duration-200 hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               Plan a journey
             </Link>

@@ -36,7 +36,7 @@ const Closing = ({ onOpenFeature }: { onOpenFeature: OpenFeature }) => (
       <button
         type="button"
         onClick={() => onOpenFeature("planner")}
-        className="mt-10 inline-flex h-12 items-center rounded-full bg-white px-7 text-[15px] font-medium text-black transition-colors duration-200 hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+        className="mt-10 inline-flex h-12 items-center rounded-full bg-action px-7 text-[15px] font-medium text-white transition-colors duration-200 hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
       >
         Let’s plan a trip
       </button>
