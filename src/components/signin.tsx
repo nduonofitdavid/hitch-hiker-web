@@ -74,7 +74,7 @@ const SignIn = ({ mode, onClose, onSuccess, onChangeMode }: SignInProps) => {
   return (
     <dialog
       ref={dialogRef}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh_-_32px)] w-[calc(100%_-_32px)] max-w-[440px] overflow-y-auto rounded-[28px] border border-white/10 bg-black p-0 text-white shadow-[0_32px_120px_rgba(0,0,0,0.6)] [color-scheme:dark] backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh_-_32px)] w-[calc(100%_-_32px)] max-w-[440px] overflow-y-auto rounded-[28px] border border-white/10 bg-black p-0 text-white shadow-[0_32px_120px_rgba(0,0,0,0.6)] [color-scheme:dark] backdrop:bg-black/70 backdrop:backdrop-blur-sm scrollbar-none"
       aria-labelledby="auth-title"
       aria-describedby="auth-description"
       onCancel={(event) => {
@@ -90,10 +90,10 @@ const SignIn = ({ mode, onClose, onSuccess, onChangeMode }: SignInProps) => {
           initial={{ opacity: reducedMotion ? 1 : 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.2 }}
-          className="px-6 pb-8 pt-5 sm:px-9 sm:pb-10 sm:pt-6"
+          className="px-6 pb-8 pt-5 sm:px-9 sm:pb-10 sm:pt-6 "
         >
           {/* Brand and close share one row, so they sit on one centre line */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between ">
             <div className="flex items-center gap-2.5 text-base font-semibold leading-none tracking-[-0.02em]">
               <img
                 src={assets.logoPlainWhite}
