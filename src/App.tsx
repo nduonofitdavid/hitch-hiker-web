@@ -3,7 +3,7 @@ import { Toaster } from "react-hot-toast";
 import { lazy, Suspense, useState } from "react";
 
 // components
-import Nav from "./components/nav.component";
+import Nav from "./components/nav";
 import DashboardRoute from "./components/dashboardRoute";
 import FeatureDialog from "./components/featureDialog";
 import type { Feature } from "./components/featureDialog";
@@ -24,6 +24,8 @@ const NotFound = lazy(() => import("./pages/notfound"));
 
 // admin
 import AdminRoute from "./components/admin/adminRoute";
+import OfflineBanner from "./components/pwa/offlineBanner";
+import ReloadPrompt from "./components/pwa/reloadPrompt";
 const AdminLayout = lazy(() => import("./pages/admin/adminLayout"));
 const AdminDashboard = lazy(() => import("./pages/admin/adminDashboard"));
 const AdminModeration = lazy(() => import("./pages/admin/adminModeration"));
@@ -48,6 +50,7 @@ const App = () => {
   const [destinationAfterAuth, setDestinationAfterAuth] = useState<"planner" | "contribute" | null>(null);
   const { user, showAuthScreen, setShowAuthScreen } = useAuth();
   const authMode = feature === "signup" ? "signup" : "signin";
+
   const openFeature = (nextFeature: Feature) => {
     if (nextFeature === "planner" || nextFeature === "contribute") {
       setFeature(null);
@@ -63,11 +66,13 @@ const App = () => {
     setFeature(nextFeature);
     setShowAuthScreen(nextFeature === "signin" || nextFeature === "signup");
   };
+
   const closeAuth = () => {
     setShowAuthScreen(false);
     setFeature(null);
     setDestinationAfterAuth(null);
   };
+
   const finishAuth = () => {
     closeAuth();
     if (destinationAfterAuth) { navigate(destinationAfterAuth === "planner" ? "/dashboard" : "/dashboard/contribute", { state: destinationAfterAuth === "planner" ? { openPlanner: true } : null }); return; }
@@ -76,9 +81,11 @@ const App = () => {
       navigate(returnTo, { replace: true, state: null });
     }
   };
+
   return (
     <>
       <Toaster />
+      <OfflineBanner />
       {!isAdminRoute && !isDashboard && (pathname === "/" || pathname === "/reset-password" || !user) && <Nav onOpenFeature={openFeature} />}
       <Routes>
         <Route path="/" element={<Landing onOpenFeature={openFeature} />} />
@@ -113,6 +120,7 @@ const App = () => {
       </Routes>
       <FeatureDialog feature={!showAuthScreen && feature === "privacy" ? feature : null} onClose={() => setFeature(null)} />
       {showAuthScreen && <SignIn key={authMode} mode={authMode} onClose={closeAuth} onSuccess={finishAuth} onChangeMode={setFeature} />}
+      <ReloadPrompt />
     </>
   )
 }

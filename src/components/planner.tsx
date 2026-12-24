@@ -4,6 +4,9 @@ import type { FormEvent } from "react";
 import { ArrowDownUp, ArrowRight, BusFront, CarFront, LoaderCircle, LocateFixed } from "lucide-react";
 import { apiErrorMessage, planTrip } from "../common/transit";
 import type { Endpoint, Place, PlannedTrip, TransitStop } from "../interfaces/transit";
+import { saveTripOffline } from "../common/offline";
+import { lookInSession } from "../common/session";
+import useAuth from "../hooks/useAuth";
 
 type PlannerProps = {
   stops: TransitStop[];
@@ -21,6 +24,7 @@ const Planner = ({ stops, places, initialOrigin = null, initialDestination = nul
   const [pending, setPending] = useState(false);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState("");
+  const {setShowAuthScreen} = useAuth();
   const requestRef = useRef<AbortController | null>(null);
   useEffect(() => () => requestRef.current?.abort(), []);
 
@@ -44,7 +48,12 @@ const Planner = ({ stops, places, initialOrigin = null, initialDestination = nul
     setError("");
     try {
       const trip = await planTrip(origin, destination, mode, preference, controller.signal);
-      if (!controller.signal.aborted) onPlan(trip, origin, destination);
+      if (!controller.signal.aborted) {
+        onPlan(trip, origin, destination);
+        const token = lookInSession('auth_token');
+        if (!token) { setShowAuthScreen(true); return; }
+        saveTripOffline(trip.trip_id, token);
+      };
     } catch (error) {
       if (!controller.signal.aborted) setError(apiErrorMessage(error));
     } finally { if (!controller.signal.aborted) setPending(false); }

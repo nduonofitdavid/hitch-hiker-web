@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
-import TwoPhones from "./twophones.component";
+import TwoPhones from "./twoPhones";
 
 const Hero = () => {
   const scope = useRef<HTMLElement>(null);

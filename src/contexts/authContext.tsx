@@ -6,6 +6,7 @@ import type { AuthUser } from "../interfaces/ctxInterfaces";
 import { authContext } from "./authState";
 import { api } from "../common/api";
 import { isSessionRejected } from "../common/session";
+import { clearUserData } from "../common/offline";
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [showAuthScreen, setShowAuthScreen] = useState<boolean>(false);
@@ -14,6 +15,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const restoreRequestRef = useRef<AbortController | null>(null);
   const sessionRevisionRef = useRef(0);
 
+
   const signOut = useCallback(() => {
     sessionRevisionRef.current += 1;
     restoreRequestRef.current?.abort();
@@ -21,6 +23,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null);
     setIsLoading(false);
     setShowAuthScreen(false);
+    clearUserData();
   }, []);
 
   useEffect(() => {

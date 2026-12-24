@@ -1,13 +1,13 @@
 import { domAnimation, LazyMotion, MotionConfig } from "motion/react";
 import Footer from "../components/footer";
 import type { Feature } from "../components/featureDialog";
-import Hero from "../components/hero.component";
-import ProductInfo from "../components/productinfo.component";
-import Coverage from "../components/coverage.component";
-import About from "../components/about.component";
-import LandingContribute from "../components/landingcontribute.component";
-import Faq from "../components/faq.component";
-import ScrollFade from "../components/scrollfade.component";
+import Hero from "../components/hero";
+import ProductInfo from "../components/productInfo";
+import Coverage from "../components/coverage";
+import About from "../components/about";
+import LandingContribute from "../components/landingcontribute";
+import Faq from "../components/faq";
+import ScrollFade from "../components/scrollfade";
 
 type OpenFeature = (feature: Feature) => void;
 

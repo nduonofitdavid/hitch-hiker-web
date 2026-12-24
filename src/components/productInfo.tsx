@@ -5,7 +5,7 @@ import {
   type MotionValue,
 } from "motion/react";
 
-import { useScrollProgress } from "./scrollfade.component";
+import { useScrollProgress } from "./scrollfade";
 
 import tripHistory from "../assets/images/optimized/trips.webp";
 import journeyPlanner from "../assets/images/optimized/journey-planner.webp";
