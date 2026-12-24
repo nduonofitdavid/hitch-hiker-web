@@ -17,7 +17,7 @@ export default defineConfig({
       devOptions: {enabled: true},
       manifest: {
         name: "Hitch Hiker",
-        short_name: "HHiker",
+        short_name: "Hitch Hiker",
         description: "Hitch Hiker is a platform for navigating nigerian cities using public transportation.",
         start_url: '/dashboard',
         scope: '/',

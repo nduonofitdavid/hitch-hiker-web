@@ -1,6 +1,7 @@
 import { Route, Routes, useLocation, useNavigate } from "react-router";
 import { Toaster } from "react-hot-toast";
 import { lazy, Suspense, useState } from "react";
+import {Analytics} from "@vercel/analytics/react";
 
 // components
 import Nav from "./components/nav";
@@ -121,6 +122,7 @@ const App = () => {
       <FeatureDialog feature={!showAuthScreen && feature === "privacy" ? feature : null} onClose={() => setFeature(null)} />
       {showAuthScreen && <SignIn key={authMode} mode={authMode} onClose={closeAuth} onSuccess={finishAuth} onChangeMode={setFeature} />}
       <ReloadPrompt />
+      <Analytics />
     </>
   )
 }
