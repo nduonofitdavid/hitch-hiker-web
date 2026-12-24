@@ -6,15 +6,22 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#F4F6F5" />
+    <meta name="theme-color" content="#111111" />
     <script>
       (() => {
-        let preference = "system";
-        try { preference = localStorage.getItem("hitch-hiker-theme") || "system"; } catch { /* Storage may be unavailable. */ }
-        const dark = preference === "dark" || (preference !== "light" && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
-        document.documentElement.dataset.theme = dark ? "dark" : "light";
-        document.documentElement.style.colorScheme = dark ? "dark" : "light";
-        document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#111111" : "#F4F6F5");
+        const system = window.matchMedia("(prefers-color-scheme: dark)");
+        const applyTheme = () => {
+          let preference = "system";
+          try { preference = localStorage.getItem("hitch-hiker-theme") || "system"; } catch { /* Storage may be unavailable. */ }
+          const dark = preference === "dark" || (preference !== "light" && system.matches);
+          const root = document.documentElement;
+          root.dataset.theme = dark ? "dark" : "light";
+          root.style.colorScheme = root.dataset.theme;
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#111111" : "#F4F6F5");
+        };
+        applyTheme();
+        system.addEventListener("change", applyTheme); // phone theme changes while open
+        window.applyTheme = applyTheme; // for your theme toggle
       })();
     </script>
     <meta name="description" content="Plan a trip across Abuja with Hitch Hiker. Find public transport routes, compare estimated fares and travel times, and see where to board." />
