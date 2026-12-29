@@ -9,7 +9,7 @@ const productFeatures = [
     image: plannerPhone,
     title: "Plan a journey",
     description: "Choose a starting point and destination to explore available journeys, by transit or by car.",
-    alt: "Journey planner with a starting point and destination",
+    alt: "Hitch Hiker on an iPhone, planning a journey from Duste Junction to APDC Estate After Kubwa",
     card: "top-[100px] bg-tint text-midnight",
     text: "text-midnight/75",
   },
@@ -17,7 +17,7 @@ const productFeatures = [
     image: routePhone,
     title: "Review your route",
     description: "See your stops, transfers and walking connections, with the fare before you set off.",
-    alt: "Route review showing numbered stops and the fare",
+    alt: "Hitch Hiker on an iPhone, showing the route to Arab Junction Kubwa with its steps and fare",
     card: "top-[116px] bg-hitch text-white",
     text: "text-white/88",
   },
@@ -25,7 +25,7 @@ const productFeatures = [
     image: tripsPhone,
     title: "View past trips",
     description: "Revisit previous journeys, what you spent and how far you went, whenever you need them.",
-    alt: "Trip history with trips completed, total spent and distance travelled",
+    alt: "Hitch Hiker on an iPhone, showing past trips and travel totals",
     card: "top-[132px] bg-leaf text-white",
     text: "text-white/92",
   },
@@ -56,15 +56,15 @@ const ProductInfo = () => (
               <span className="font-heading text-[21px] leading-[1.21] min-[521px]:text-[26px] min-[521px]:leading-[1.21] font-semibold tracking-[-0.02em]">{feature.title}</span>
               <span className={`text-[15px] leading-normal min-[521px]:text-[17px] min-[521px]:leading-normal ${feature.text}`}>{feature.description}</span>
             </figcaption>
-            <div className="flex flex-1 items-end justify-center pt-7 sm:pt-10 desktop:pt-7">
+            <div className="flex flex-1 items-end justify-center pt-8 pb-9 sm:items-center sm:py-9 desktop:items-end desktop:pt-8">
               <img
                 src={feature.image}
                 alt={feature.alt}
-                width="337"
-                height="690"
+                width="868"
+                height="1736"
                 loading="lazy"
                 decoding="async"
-                className="-mb-[65px] block h-[490px] w-auto max-w-none"
+                className="block h-[440px] w-auto max-w-none desktop:h-[520px]"
               />
             </div>
           </figure>
