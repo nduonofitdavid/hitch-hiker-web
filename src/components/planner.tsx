@@ -4,7 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { ArrowDownUp, ArrowLeftRight, BusFront, CarFront, ChevronRight, Clock3, LoaderCircle, LocateFixed, Navigation2, TrainFront, Wallet } from "lucide-react";
 import EndpointField from "./endpointField";
 import IconTile, { type TileTone } from "./iconTile";
-import Padi from "./padi";
+import Padi from "../brand/padi";
 import PanelHeading from "./panelHeading";
 import { Walk } from "./travelIcons";
 import { apiErrorMessage, planTrip } from "../common/transit";

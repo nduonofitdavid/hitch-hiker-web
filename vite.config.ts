@@ -25,10 +25,10 @@ export default defineConfig({
         theme_color: "#000000",
         background_color: "#000000",
         icons: [
-          {src: "pwa-64x64.png", sizes: "64x64", type: "image/png", purpose: "any"},
-          {src: "pwa-192x192.png", sizes: "192x192", type: "image/png", purpose: "any"},
-          {src: "pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "any"},
-          {src: "maskable_icon_x512.png", sizes: "512x512", type: "image/png", purpose: "maskable"},
+          {src: "brand/pwa-64x64.png", sizes: "64x64", type: "image/png", purpose: "any"},
+          {src: "brand/pwa-192x192.png", sizes: "192x192", type: "image/png", purpose: "any"},
+          {src: "brand/pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "any"},
+          {src: "brand/maskable_icon_x512.png", sizes: "512x512", type: "image/png", purpose: "maskable"},
         ]
       },
       

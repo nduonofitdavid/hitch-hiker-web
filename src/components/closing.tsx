@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 
 import type { Feature } from "./featureDialog";
 import Cityscape from "./cityscape";
-import Padi from "./padi";
+import Padi from "../brand/padi";
 
 const Closing = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void }) => (
   <section

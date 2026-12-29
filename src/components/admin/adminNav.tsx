@@ -1,6 +1,6 @@
 import { ArrowLeft, ClipboardCheck, LayoutDashboard, MapPinned, ScrollText, ShieldCheck } from "lucide-react";
 import { Link, NavLink } from "react-router";
-import LogoMark from "../logoMark";
+import LogoMark from "../../brand/logoMark";
 
 const items = [
   { path: "/admin", label: "Overview", icon: LayoutDashboard, end: true },

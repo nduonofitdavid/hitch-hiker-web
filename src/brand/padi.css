@@ -1,0 +1,41 @@
+/* Padi, the mascot. Reserved branding, not under the Apache License: see BRANDING.md. */
+.padi-blink { transform-box: fill-box; transform-origin: center; animation: padi-blink 5s infinite; }
+@keyframes padi-blink { 0%, 90%, 96%, 100% { transform: scaleY(1); } 93% { transform: scaleY(.12); } }
+.padi-read { animation: padi-read 4.2s ease-in-out infinite; }
+@keyframes padi-read { 0%, 80%, 100% { transform: translate(-4px,-3px); } 22% { transform: translate(4px,-3px); } 26% { transform: translate(-4px,1px); } 48% { transform: translate(4px,1px); } 52% { transform: translate(-4px,5px); } 74% { transform: translate(4px,5px); } }
+.padi-scan { animation: padi-scan 3.6s ease-in-out infinite; }
+@keyframes padi-scan { 0%, 100% { transform: translateX(-4px); } 45%, 55% { transform: translateX(5px); } }
+.padi-scratch { transform-box: view-box; transform-origin: 166px 106px; animation: padi-scratch 1.1s ease-in-out infinite; }
+@keyframes padi-scratch { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
+.padi-question { transform-box: fill-box; transform-origin: center bottom; animation: padi-question 3.3s ease-out infinite; }
+@keyframes padi-question { 0% { transform: scale(.2) translateY(6px); opacity: 0; } 12% { transform: scale(1.1); opacity: 1; } 20% { transform: scale(1); } 60% { opacity: 1; } 80%, 100% { transform: translateY(-10px); opacity: 0; } }
+.padi-nod, .padi-nod-eyes { transform-box: view-box; animation: padi-nod 3.4s ease-in-out infinite; }
+.padi-nod-eyes { animation-name: padi-nod-eyes; }
+@keyframes padi-nod { 0%, 40%, 60%, 80%, 100% { transform: none; } 50%, 70% { transform: translateY(2.2%); } }
+@keyframes padi-nod-eyes { 0%, 40%, 60%, 80%, 100% { transform: none; } 50%, 70% { transform: translateY(5.5%); } }
+.padi-guide-point { animation: padi-guide-point 6.5s linear infinite; }
+.padi-guide-rest { opacity: 0; animation: padi-guide-rest 6.5s linear infinite; }
+@keyframes padi-guide-point { 0%, 46%, 94%, 100% { opacity: 1; } 50%, 90% { opacity: 0; } }
+@keyframes padi-guide-rest { 0%, 46%, 94%, 100% { opacity: 0; } 50%, 90% { opacity: 1; } }
+.padi-guide-eyes { transform: translateX(10px); animation: padi-guide-eyes 6.5s ease-in-out infinite; }
+@keyframes padi-guide-eyes { 0%, 45%, 95%, 100% { transform: translateX(10px); } 51%, 89% { transform: translateX(-10px); } }
+/* A soft shadow disappears on black, so the dark app stands Padi on a pale disc. */
+html[data-theme="dark"] .app-shell .padi-ground { cy: 206px; rx: 64px; ry: 9px; fill: #3E4048; opacity: 1; }
+.padi-point { animation: padi-point 1.8s ease-in-out infinite; }
+@keyframes padi-point { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+.padi-wave { transform-box: view-box; transform-origin: 165px 126px; animation: padi-wave .9s ease-in-out infinite; }
+@keyframes padi-wave { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(14deg); } }
+.padi-wave.is-jumping { animation: padi-wave .6s ease-in-out infinite, padi-wave-show 5.2s linear infinite; }
+@keyframes padi-wave-show { 0%, 34%, 100% { opacity: 0; } 3%, 30% { opacity: 1; } }
+.padi-wave-rest { opacity: 0; animation: padi-wave-hide 5.2s linear infinite; }
+@keyframes padi-wave-hide { 0%, 34%, 100% { opacity: 1; } 3%, 30% { opacity: 0; } }
+.padi-jump { transform-box: view-box; transform-origin: 50% 96%; animation: padi-jump 5.2s ease-in-out infinite; }
+@keyframes padi-jump { 0%, 31%, 100% { transform: none; } 4% { transform: scale(1.06,.92); } 13% { transform: translateY(-18%) scale(.97,1.04); } 22% { transform: translateY(0) scale(1); } 26% { transform: scale(1.05,.94); } }
+.padi-jump-shadow { transform-box: fill-box; transform-origin: center; animation: padi-jump-shadow 5.2s ease-in-out infinite; }
+@keyframes padi-jump-shadow { 0%, 22%, 100% { transform: scale(1); opacity: .15; } 13% { transform: scale(.6); opacity: .07; } }
+
+/* Padi pops up from behind the sign-in card. */
+.auth-padi { animation: auth-pop .5s .25s cubic-bezier(.2,.9,.3,1.2) backwards; }
+@keyframes auth-pop { from { transform: translateY(70%); } }
+.auth-padi-hop { transform-origin: 50% 96%; animation: auth-hop 2.8s ease-in-out .8s infinite; }
+@keyframes auth-hop { 0%, 56%, 100% { transform: none; } 5% { transform: scale(1.03,.96); } 15% { transform: translateY(-6px) scale(.99,1.02); } 25% { transform: scale(1.03,.97); } 31% { transform: none; } 40% { transform: translateY(-3px); } 49% { transform: scale(1.015,.985); } }

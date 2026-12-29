@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 
 import coverageMap from "../assets/images/landing/coverage-map.webp";
-import Padi from "./padi";
+import Padi from "../brand/padi";
 
 const Coverage = () => (
   <section

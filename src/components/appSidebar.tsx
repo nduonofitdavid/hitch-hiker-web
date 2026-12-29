@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router";
 import { appNavigation } from "../common/navigation";
-import LogoMark from "./logoMark";
+import LogoMark from "../brand/logoMark";
 import ProfileMenu from "./profileMenu";
 
 const AppSidebar = () => (

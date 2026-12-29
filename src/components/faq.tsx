@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-import Padi from "./padi";
+import Padi from "../brand/padi";
 
 const faqs = [
   {

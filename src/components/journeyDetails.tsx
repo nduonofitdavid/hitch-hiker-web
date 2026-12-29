@@ -2,7 +2,7 @@ import { useState } from "react";
 import axios from "axios";
 import { ArrowDownUp, ArrowLeft, Check, ChevronLeft, CircleCheck, Clock3, LoaderCircle, MapPin } from "lucide-react";
 import JourneySteps, { ReportRouteLink } from "./journeySteps";
-import Padi from "./padi";
+import Padi from "../brand/padi";
 import { Distance } from "./travelIcons";
 import { legKind } from "../common/routeOptions";
 import { saveTripOffline } from "../common/offline";
