@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import axios from "axios";
-import { addFullName as saveFullName, getCurrentUser, login, register } from "../common/auth";
+import { addFullName as saveFullName, getCurrentUser, login, loginWithGoogle, register } from "../common/auth";
 import type { AuthUser } from "../interfaces/ctxInterfaces";
 import { authContext } from "./authState";
 import { api } from "../common/api";
@@ -58,26 +58,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => controller.abort();
   }, []);
 
-  const signIn = async (email: string, password: string, signal?: AbortSignal) => {
+  const startSession = async (authenticate: () => ReturnType<typeof login>, signal?: AbortSignal) => {
     const revision = ++sessionRevisionRef.current;
     restoreRequestRef.current?.abort();
     setIsLoading(false);
-    const session = await login(email, password, signal);
+    const session = await authenticate();
     signal?.throwIfAborted();
     if (sessionRevisionRef.current !== revision) throw new Error("Your session changed. Please sign in again.");
     localStorage.setItem("auth_token", session.token);
     setUser(session.user);
   };
 
-  const signUp = async (fullName: string, email: string, password: string, signal?: AbortSignal) => {
-    await register(fullName, email, password, signal);
-    try {
-      await signIn(email, password, signal);
-    } catch (error) {
-      if (signal?.aborted) throw error;
-      throw new Error("Your account was created. Please switch to sign in to continue.", { cause: error });
-    }
-  };
+  const signIn = (email: string, password: string, signal?: AbortSignal) => startSession(() => login(email, password, signal), signal);
+  const signInWithGoogle = (code: string, state: string) => startSession(() => loginWithGoogle(code, state));
+  // The account stays locked until its emailed link is opened.
+  const signUp = register;
 
   const addFullName = async (name: string, signal?: AbortSignal) => {
     const sessionUser = user;
@@ -93,7 +88,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser((currentUser) => currentUser?.id === sessionUser.id ? updatedUser : currentUser);
   };
 
-  return <authContext.Provider value={{ showAuthScreen, setShowAuthScreen, user, isLoading, isLoggedIn: Boolean(user), signIn, signUp, addFullName, signOut }}>
+  return <authContext.Provider value={{ showAuthScreen, setShowAuthScreen, user, isLoading, isLoggedIn: Boolean(user), signIn, signInWithGoogle, signUp, addFullName, signOut }}>
     {children}
   </authContext.Provider>;
 };

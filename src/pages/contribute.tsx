@@ -226,7 +226,7 @@ const Contribute = () => {
   };
 
 
-  return <section className="h-full overflow-y-auto overscroll-contain px-5 py-7 tablet:px-9 tablet:py-10" aria-labelledby="contribute-title">
+  return <section className="h-full overflow-y-auto overscroll-contain px-5 pt-7 pb-28 tablet:py-10 tablet:pr-9 tablet:pl-[136px]" aria-labelledby="contribute-title">
     <div className="mx-auto max-w-[920px]">
       <span className="eyebrow">Made better by you</span>
       <h1 id="contribute-title" className="mt-3 text-4xl font-semibold tracking-[-0.05em]">Help your city move.</h1>

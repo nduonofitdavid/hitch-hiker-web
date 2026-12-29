@@ -1,171 +1,84 @@
-
-import { useRef } from "react";
 import { Link } from "react-router";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { ArrowRight, MapPinPlusInside, Route, ShieldCheck } from "lucide-react";
 
 import type { Feature } from "./featureDialog";
+import Padi from "./padi";
 import useAuth from "../hooks/useAuth";
 
 const steps = [
   {
+    Icon: MapPinPlusInside,
+    color: "text-[#5BD398]",
     title: "Share what you know",
-    description:
-      "Stops, routes, fares or corrections from your own journeys.",
+    description: "Stops, routes, fares or corrections from your own journeys.",
   },
   {
+    Icon: ShieldCheck,
+    color: "text-[#8FB0FF]",
     title: "It gets reviewed",
     description: "We review contributions as they come in.",
   },
   {
+    Icon: Route,
+    color: "text-[#5BD398]",
     title: "Journeys get clearer",
     description: "Everyone in your city gets better directions.",
   },
 ] as const;
 
-const buttonClass =
-  "inline-flex h-12 items-center rounded-full bg-black px-7 text-[15px] font-medium text-white transition-colors duration-200 hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black";
+const buttonClass = "landing-button mt-2 gap-2.5 bg-hitch px-[26px] py-4 text-base leading-[1.21] font-bold text-white";
 
-const LandingContribute = ({
-  onOpenFeature,
-}: {
-  onOpenFeature: (feature: Feature) => void;
-}) => {
+const LandingContribute = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void }) => {
   const { user } = useAuth();
-  const shouldReduceMotion = useReducedMotion() ?? false;
-
-  const routeRef = useRef<HTMLOListElement>(null);
-  const isInView = useInView(routeRef, { once: true, amount: 0.4 });
-  const isShown = shouldReduceMotion || isInView;
+  const arrow = <ArrowRight size={16} strokeWidth={2.6} aria-hidden="true" />;
 
   return (
     <section
       id="contribute"
       aria-labelledby="contribute-heading"
-      data-nav-theme="light"
-      className="relative rounded-t-[2rem] bg-white text-black sm:rounded-t-[2.5rem]"
+      data-nav-theme="dark"
+      className="rounded-t-[32px] bg-midnight px-8 pt-[120px] pb-[164px] min-[521px]:rounded-t-[44px] text-white"
     >
-      <div
-        className="
-          mx-auto w-full max-w-[1200px]
-          px-5 pt-[clamp(72px,11vw,152px)] pb-[clamp(56px,8vw,112px)]
-          sm:px-8
-          lg:px-12
-        "
-      >
-        {/* Statement, explanation and action */}
-        <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-12 lg:items-end">
-          <h2
-            id="contribute-heading"
-            className="
-              max-w-[14ch] text-balance
-              text-[clamp(2rem,1rem+4vw,4.25rem)]
-              font-semibold leading-[1.04] tracking-[-0.045em]
-              lg:col-span-7
-            "
-          >
-            You know how your city moves.
-          </h2>
-
-          <div className="max-w-[30rem] lg:col-span-4 lg:col-start-9">
-            <p className="text-[clamp(1rem,0.94rem+0.3vw,1.1875rem)] leading-[1.6] text-black/60">
-              Hitch Hiker is built on transport data collected locally. If you
-              know the stops, routes and fares in your city, you can help
-              others find their way.
+      <div className="landing-container flex flex-col gap-[52px] min-[641px]:gap-[72px] min-[901px]:gap-[88px]">
+        <div className="flex flex-col-reverse items-start justify-between gap-7 min-[641px]:flex-row min-[641px]:items-end min-[641px]:gap-12">
+          <div className="flex max-w-[560px] flex-col items-start gap-6">
+            <h2 id="contribute-heading" className="landing-heading">
+              You know how your city moves.
+            </h2>
+            <p className="text-[15px] leading-[1.6] text-white/80 min-[521px]:text-lg min-[521px]:leading-[1.6]">
+              If you know the stops, routes and fares where you live, you can
+              help others find their way.
             </p>
+            {user ? (
+              <Link to="/dashboard/contribute" className={buttonClass}>
+                Start contributing
+                {arrow}
+              </Link>
+            ) : (
+              <button type="button" onClick={() => onOpenFeature("signup")} className={buttonClass}>
+                Become a contributor
+                {arrow}
+              </button>
+            )}
+          </div>
 
-            <div className="mt-8">
-              {user ? (
-                <Link to="/dashboard/contribute" className={buttonClass}>
-                  Start contributing
-                </Link>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => onOpenFeature("signin")}
-                    className={buttonClass}
-                  >
-                    Create an account
-                  </button>
-
-                  <p className="mt-4 text-sm text-black/50">
-                    You can register as a contributor when you sign up.
-                  </p>
-                </>
-              )}
-            </div>
+          {/* A local gives a traveller directions */}
+          <div className="flex shrink-0 items-end gap-6 [zoom:.72] min-[641px]:gap-9 min-[641px]:pr-6 min-[641px]:[zoom:1]" aria-hidden="true">
+            <Padi tone="sky" eyes="look" gear="suitcase" motion="nod" width={84} />
+            <Padi pose="guide" tone="green" gear="hausa" width={92} />
           </div>
         </div>
 
-        {/* The route: down the page on phones, across it on wide screens */}
-        <ol
-          ref={routeRef}
-          className="mt-[clamp(48px,7vw,96px)] lg:grid lg:grid-cols-3"
-        >
-          {steps.map((step, index) => {
-            const isLast = index === steps.length - 1;
-            const delay = shouldReduceMotion ? 0 : index * 0.55;
-
-            return (
-              <li
-                key={step.title}
-                className="relative pb-10 pl-8 last:pb-0 lg:pb-0 lg:pl-0 lg:pr-10 lg:pt-9"
-              >
-                {/* Stop */}
-                <motion.span
-                  aria-hidden="true"
-                  initial={{ opacity: shouldReduceMotion ? 1 : 0 }}
-                  animate={{ opacity: isShown ? 1 : 0 }}
-                  transition={{
-                    duration: shouldReduceMotion ? 0 : 0.4,
-                    delay,
-                  }}
-                  className={
-                    isLast
-                      ? "absolute -left-px top-[calc(0.55rem-1px)] h-2.5 w-2.5 rounded-full border border-black bg-white lg:top-[-1px]"
-                      : "absolute left-0 top-[0.55rem] h-2 w-2 rounded-full bg-black lg:top-0"
-                  }
-                />
-
-                {/* Line to the next stop, down on phones */}
-                {!isLast && (
-                  <motion.span
-                    aria-hidden="true"
-                    initial={{ scaleY: shouldReduceMotion ? 1 : 0 }}
-                    animate={{ scaleY: isShown ? 1 : 0 }}
-                    transition={{
-                      duration: shouldReduceMotion ? 0 : 0.55,
-                      delay: delay + (shouldReduceMotion ? 0 : 0.15),
-                      ease: "easeInOut",
-                    }}
-                    className="absolute -bottom-[0.8rem] left-[3.5px] top-[0.8rem] w-px origin-top bg-black lg:hidden"
-                  />
-                )}
-
-                {/* Line to the next stop, across on wide screens */}
-                {!isLast && (
-                  <motion.span
-                    aria-hidden="true"
-                    initial={{ scaleX: shouldReduceMotion ? 1 : 0 }}
-                    animate={{ scaleX: isShown ? 1 : 0 }}
-                    transition={{
-                      duration: shouldReduceMotion ? 0 : 0.55,
-                      delay: delay + (shouldReduceMotion ? 0 : 0.15),
-                      ease: "easeInOut",
-                    }}
-                    className="absolute left-1 top-[4px] hidden h-px w-full origin-left bg-black lg:block"
-                  />
-                )}
-
-                <h3 className="text-lg font-semibold leading-snug tracking-[-0.02em]">
-                  {step.title}
-                </h3>
-                <p className="mt-1.5 max-w-[22rem] text-[15px] leading-[1.6] text-black/60">
-                  {step.description}
-                </p>
-              </li>
-            );
-          })}
+        <ol data-reveal="off" className="grid gap-8 min-[641px]:grid-cols-3 min-[901px]:gap-14">
+          {steps.map(({ Icon, color, title, description }) => (
+            <li key={title} className="flex gap-[18px] min-[641px]:flex-col min-[641px]:gap-5">
+              <Icon strokeWidth={1.8} className={`size-[26px] shrink-0 min-[641px]:size-[30px] ${color}`} aria-hidden="true" />
+              <div>
+                <h3 className="font-heading text-[19px] leading-[1.2] font-semibold tracking-[-0.02em] min-[521px]:text-[22px]">{title}</h3>
+                <p className="mt-1 text-[15px] leading-[1.55] text-white/72 min-[641px]:mt-2 min-[641px]:text-base min-[641px]:leading-[1.55]">{description}</p>
+              </div>
+            </li>
+          ))}
         </ol>
       </div>
     </section>

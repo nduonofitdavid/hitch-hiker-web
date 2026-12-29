@@ -1,82 +1,40 @@
-import { domAnimation, LazyMotion, MotionConfig } from "motion/react";
-import Footer from "../components/footer";
-import type { Feature } from "../components/featureDialog";
-import Hero from "../components/hero";
-import ProductInfo from "../components/productInfo";
+import { MotionConfig } from "motion/react";
+import Closing from "../components/closing";
 import Coverage from "../components/coverage";
-import About from "../components/about";
-import LandingContribute from "../components/landingcontribute";
+import DistrictMarquee from "../components/districtMarquee";
 import Faq from "../components/faq";
-import ScrollFade from "../components/scrollfade";
+import type { Feature } from "../components/featureDialog";
+import Footer from "../components/footer";
+import Hero from "../components/hero";
+import HowItWorks from "../components/howItWorks";
+import LandingContribute from "../components/landingcontribute";
+import ProductInfo from "../components/productInfo";
+import StackedSections from "../components/stackedSections";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 
-type OpenFeature = (feature: Feature) => void;
+const Landing = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void }) => {
+  const revealRef = useScrollReveal<HTMLDivElement>();
 
-const Closing = ({ onOpenFeature }: { onOpenFeature: OpenFeature }) => (
-  <section
-    aria-labelledby="planner-title"
-    data-nav-theme="dark"
-    className="relative -mt-8 rounded-t-[2rem] bg-black text-white sm:-mt-10 sm:rounded-t-[2.5rem]"
-  >
-    <div
-      className="
-        mx-auto w-full max-w-[1200px]
-        px-5 py-[clamp(72px,11vw,152px)]
-        sm:px-8
-        lg:px-12
-      "
-    >
-      <h2
-        id="planner-title"
-        className="text-[clamp(2rem,1rem+4.2vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.045em]"
-      >
-        <span className="block">The city is yours.</span>
-        <span className="block">Find your way through it.</span>
-      </h2>
-
-      <button
-        type="button"
-        onClick={() => onOpenFeature("planner")}
-        className="mt-10 inline-flex h-12 items-center rounded-full bg-action px-7 text-[15px] font-medium text-white transition-colors duration-200 hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-      >
-        Let’s plan a trip
-      </button>
-    </div>
-  </section>
-);
-
-const Landing = ({ onOpenFeature }: { onOpenFeature: OpenFeature }) => (
-  <LazyMotion features={domAnimation}>
+  return (
     <MotionConfig reducedMotion="user">
-      <main id="main-content" className="bg-black">
-        <Hero />
-
-        <About />
-
-        <ScrollFade
-          className="-mt-8 sm:-mt-10"
-          stickyClassName="rounded-t-[2rem] sm:rounded-t-[2.5rem]"
-        >
+      <div ref={revealRef}>
+        <main id="main-content" className="overflow-x-clip bg-white font-body">
+          <Hero onOpenFeature={onOpenFeature} />
+          <DistrictMarquee />
+          <HowItWorks />
           <ProductInfo />
-        </ScrollFade>
+          <StackedSections id="coverage" under={<Coverage />} over={<LandingContribute onOpenFeature={onOpenFeature} />} />
+          <Faq />
+          <Closing onOpenFeature={onOpenFeature} />
+        </main>
 
-        <Coverage />
-
-        <div
-          data-nav-theme="dark"
-          className="relative -mt-8 rounded-t-[2rem] bg-black sm:-mt-10 sm:rounded-t-[2.5rem]"
-        >
-          
+        {/* Carries the closing section's ground up to the footer's rounded corners */}
+        <div data-nav-theme="light" className="-mt-px bg-[#F4F6F8] pt-7">
+          <Footer onOpenFeature={onOpenFeature} />
         </div>
-
-        <LandingContribute onOpenFeature={onOpenFeature} />
-        <Faq />
-
-        <Closing onOpenFeature={onOpenFeature} />
-      </main>
-
-      <Footer onOpenFeature={onOpenFeature} />
+      </div>
     </MotionConfig>
-  </LazyMotion>
-);
+  );
+};
 
 export default Landing;

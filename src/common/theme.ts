@@ -31,7 +31,7 @@ const applyTheme = (preference: ThemePreference) => {
   if (typeof document !== "undefined") {
     document.documentElement.dataset.theme = resolvedTheme;
     document.documentElement.style.colorScheme = resolvedTheme;
-    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", resolvedTheme === "dark" ? "#111111" : "#F4F6F5");
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", resolvedTheme === "dark" ? "#000000" : "#F4F6FA");
   }
   if (state.preference === preference && state.resolvedTheme === resolvedTheme) return;
   state = { preference, resolvedTheme };

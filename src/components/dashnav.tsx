@@ -1,9 +1,10 @@
 import { NavLink } from "react-router";
 import { appNavigation } from "../common/navigation";
 
+/* Floats over the page on phones, and steps aside for screens that cover everything. */
 const DashNav = () => (
   <nav
-    className="relative z-40 flex shrink-0 items-center justify-around border-t border-divider bg-surface px-4 pt-1 pb-[max(6px,env(safe-area-inset-bottom))] tablet:hidden"
+    className="absolute bottom-[calc(20px_+_env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 gap-0.5 rounded-[30px] border border-tab-bar-edge bg-tab-bar p-[5px] shadow-[0_8px_28px_rgba(10,18,48,.18)] backdrop-blur-[18px] backdrop-saturate-[1.6] peer-has-data-cover:hidden tablet:hidden"
     aria-label="Main navigation"
   >
     {appNavigation.map(({ label, path, icon: Icon, end }) => (
@@ -12,23 +13,11 @@ const DashNav = () => (
         to={path}
         end={end}
         className={({ isActive }) =>
-          `flex min-h-[58px] w-[88px] flex-col items-center justify-center gap-1 rounded-xl text-[10px] transition-colors ${isActive ? "font-semibold text-primary" : "text-secondary-text"}`
+          `flex h-12 w-20 flex-col items-center justify-center gap-0.5 rounded-3xl text-[11px] leading-[14px] font-semibold transition-colors focus-visible:-outline-offset-3 ${isActive ? "bg-nav-active text-primary" : ""}`
         }
       >
-        {({ isActive }) => (
-          <>
-            <span
-              className={`grid h-8 w-14 place-items-center rounded-full transition-colors ${isActive ? "bg-selected-item" : ""}`}
-            >
-              <Icon
-                size={22}
-                strokeWidth={isActive ? 1.9 : 1.6}
-                aria-hidden="true"
-              />
-            </span>
-            {label}
-          </>
-        )}
+        <Icon size={20} aria-hidden="true" />
+        {label}
       </NavLink>
     ))}
   </nav>

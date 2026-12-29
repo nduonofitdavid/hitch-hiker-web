@@ -20,6 +20,8 @@ const Places = lazy(() => import("./pages/places"));
 const Profile = lazy(() => import("./pages/profile"));
 const Contribute = lazy(() => import("./pages/contribute"));
 const ResetPassword = lazy(() => import("./pages/resetPassword"));
+const VerifyEmail = lazy(() => import("./pages/verifyEmail"));
+const GoogleCallback = lazy(() => import("./pages/googleCallback"));
 const Unauthorized = lazy(() => import("./pages/unauthorized"));
 const NotFound = lazy(() => import("./pages/notfound"));
 
@@ -32,7 +34,6 @@ const AdminDashboard = lazy(() => import("./pages/admin/adminDashboard"));
 const AdminModeration = lazy(() => import("./pages/admin/adminModeration"));
 const AdminCatalogue = lazy(() => import("./pages/admin/adminCatalogue"));
 const AdminActivity = lazy(() => import("./pages/admin/adminActivity"));
-const AdminWalkingSegments = lazy(() => import("./pages/admin/adminWalkingSegments"));
 
 const AccountError = ({ unauthorized = false }: { unauthorized?: boolean }) => {
   const { user, isLoading } = useAuth();
@@ -91,6 +92,8 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Landing onOpenFeature={openFeature} />} />
         <Route path="/reset-password" element={<Suspense fallback={<div className="grid min-h-dvh place-items-center text-sm text-secondary-text" role="status">Opening password reset…</div>}><ResetPassword /></Suspense>} />
+        <Route path="/verify-email" element={<Suspense fallback={<div className="grid min-h-dvh place-items-center text-sm text-secondary-text" role="status">Opening email verification…</div>}><VerifyEmail /></Suspense>} />
+        <Route path="/auth/google/callback" element={<Suspense fallback={<div className="grid min-h-dvh place-items-center text-sm text-secondary-text" role="status">Finishing sign-in…</div>}><GoogleCallback /></Suspense>} />
         <Route path="/unauthorized" element={<AccountError unauthorized />} />
         <Route path="/notfound" element={<AccountError />} />
         <Route path="/dashboard/" element={
@@ -114,13 +117,12 @@ const App = () => {
           <Route path="reviews" element={<AdminModeration />} />
           <Route path="catalogue" element={<AdminCatalogue />} />
           <Route path="activity" element={<AdminActivity />} />
-          <Route path="catalogue/walking-segments" element={<AdminWalkingSegments />} />
           <Route path="*" element={<NotFound embedded />} />
         </Route>
         <Route path="*" element={<AccountError />} />
       </Routes>
       <FeatureDialog feature={!showAuthScreen && feature === "privacy" ? feature : null} onClose={() => setFeature(null)} />
-      {showAuthScreen && <SignIn key={authMode} mode={authMode} onClose={closeAuth} onSuccess={finishAuth} onChangeMode={setFeature} />}
+      {showAuthScreen && <SignIn mode={authMode} onClose={closeAuth} onSuccess={finishAuth} onChangeMode={setFeature} />}
       <ReloadPrompt />
       <Analytics />
     </>

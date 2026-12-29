@@ -1,26 +1,40 @@
-import { BusFront, CarTaxiFront, Flag, Footprints, TrainFront } from "lucide-react";
-import { Link } from "react-router";
+import { BusFront, CarFront, Footprints, TrainFront } from "lucide-react";
 import { formatDistance, formatDuration, formatFare } from "../common/format";
 import { journeyLeg } from "../common/journeyLeg";
 import type { RouteBlock } from "../interfaces/transit";
 
-const JourneyLeg = ({ block, index, last, reportable = false, showReferences = false }: {
-  block: RouteBlock; index: number; last: boolean; reportable?: boolean; showReferences?: boolean;
+const TimelinePoint = ({ label, name, end = false }: { label: string; name: string; end?: boolean }) => (
+  <div className="flex items-center">
+    <span className="grid w-11 shrink-0 place-items-center"><span className={`size-[18px] rounded-full border-4 border-action ${end ? "bg-action" : "bg-surface"}`} aria-hidden="true" /></span>
+    <div className="min-w-0 pl-3.5">
+      <p className="text-xs leading-[1.45] text-secondary-text">{label}</p>
+      <p className="text-base leading-snug font-semibold">{name}</p>
+    </div>
+  </div>
+);
+
+/* One stage: the point where it starts, the ride or walk, and the final stop after the last stage. */
+const JourneyLeg = ({ block, index, last, showReferences = false }: {
+  block: RouteBlock; index: number; last: boolean; showReferences?: boolean;
 }) => {
   const { walking, label, modes } = journeyLeg(block);
-  const Icon = walking ? Footprints : modes.some((mode) => /train|rail/i.test(mode)) ? TrainFront : modes.some((mode) => /car|taxi|cab/i.test(mode)) ? CarTaxiFront : BusFront;
+  const Icon = walking ? Footprints : modes.some((mode) => /train|rail/i.test(mode)) ? TrainFront : modes.some((mode) => /car|taxi|cab/i.test(mode)) ? CarFront : BusFront;
   const estimated = /estimate|approximation/.test(block.geometry_source);
 
-  return <li className="relative flex gap-3.5">
-    <span className={`relative z-1 grid size-9 shrink-0 place-items-center rounded-xl ${walking ? "bg-page text-secondary-text" : "bg-selected-item text-primary"}`}><Icon size={18} strokeWidth={1.6} aria-hidden="true" /></span>
-    {!last && <span className="absolute top-10 bottom-[-20px] left-[17px] w-px bg-divider" />}
-    <div className="min-w-0 flex-1 pt-0.5">
-      <h3 className="text-sm font-semibold">{label}{block.route && <span className="ml-2 text-xs font-normal text-secondary-text">{formatDuration(block.route.time)}</span>}</h3>
-      <p className="mt-1.5 text-xs leading-relaxed text-secondary-text">{block.start_node?.name ?? (index === 0 ? "Starting point" : "Continue from the previous stop")}<span className="mx-1.5" aria-label="to">→</span>{block.stop_node?.name ?? (last ? "Destination" : "Next connection")}</p>
-      <p className="mt-2 text-[11px] text-secondary-text">{walking ? "No fare" : formatFare(block.route?.price ?? 0)}{block.distance != null && ` · ${estimated ? "Est. " : ""}${formatDistance(block.distance)}`}</p>
-      {reportable && block.route_id && !walking && <Link to="/dashboard/contribute" state={{ targetType: "route", targetId: block.route_id }} className="mt-1 inline-flex min-h-9 items-center gap-1.5 text-[10px] text-secondary-text hover:text-primary" aria-label={`Report an issue with ${block.start_node?.name ?? "this route"} to ${block.stop_node?.name ?? "the next stop"}`}><Flag size={11} aria-hidden="true" />Report this route</Link>}
-      {showReferences && (block.walking_segment_id || block.route_id) && <p className="mt-2 break-all font-mono text-[10px] text-secondary-text">{block.walking_segment_id ? "Walking transfer" : "Route"}: {block.walking_segment_id ?? block.route_id}</p>}
+  return <li>
+    <TimelinePoint label={index === 0 ? "Start" : walking ? "Get off" : "Board"} name={block.start_node?.name ?? (index === 0 ? "Starting point" : "Continue from the previous stop")} />
+    <div className="flex">
+      <span className="grid w-11 shrink-0 place-items-center py-1.5" aria-hidden="true"><span className={`h-full border-l-3 border-action ${walking ? "border-dotted" : ""}`} /></span>
+      <div className="my-2.5 ml-3.5 flex min-w-0 flex-1 items-center gap-3.5 rounded-2xl bg-field px-4 py-3.5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-selected-item text-primary"><Icon size={19} aria-hidden="true" /></span>
+        <div className="min-w-0">
+          <h3 className="text-[15px] leading-snug font-semibold">{label}{block.route && ` · ${formatDuration(block.route.time)}`}</h3>
+          <p className="mt-0.5 text-[13px] leading-snug text-secondary-text">{walking ? "No fare" : formatFare(block.route?.price ?? 0)}{block.distance != null && ` · ${estimated ? "Est. " : ""}${formatDistance(block.distance)}`}</p>
+          {showReferences && block.route_id && <p className="mt-2 break-all font-mono text-[10px] text-secondary-text">Route: {block.route_id}</p>}
+        </div>
+      </div>
     </div>
+    {last && <TimelinePoint label={walking ? "Arrive" : "Get off"} name={block.stop_node?.name ?? "Destination"} end />}
   </li>;
 };
 

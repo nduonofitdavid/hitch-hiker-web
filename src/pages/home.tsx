@@ -1,16 +1,25 @@
 import { lazy, Suspense, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import * as m from "motion/react-m";
-import { ArrowLeft, ArrowUpRight, ChevronRight, Flag, LoaderCircle, MapPin} from "lucide-react";
+import { Briefcase, BusFront, ChevronLeft, Clock3, House, Navigation2, Search, Star } from "lucide-react";
 import { useCatalogue } from "../hooks/useCatalogue";
-import type {Endpoint, MapSelection, PlannedTrip, TransitStop} from "../interfaces/transit";
-import SearchBar from "../components/searchbar";
-import MapWorkspace from "../components/mapWorkspace";
-import RequestState from "../components/requestState";
-import BusStopIcon from "../components/busStopIcon";
-import Planner from "../components/planner";
+import { useSavedSpots } from "../hooks/useSavedSpots";
+import type { Endpoint, MapSelection, PlannedTrip, TransitStop } from "../interfaces/transit";
+import type { RouteResults } from "../common/routeOptions";
+import CatalogueRow from "../components/catalogueRow";
+import IconTile from "../components/iconTile";
 import JourneyDetails from "../components/journeyDetails";
+import LogoMark from "../components/logoMark";
+import MapWorkspace from "../components/mapWorkspace";
+import Padi from "../components/padi";
+import Planner from "../components/planner";
+import PointDetails from "../components/pointDetails";
+import ProfileMenu from "../components/profileMenu";
+import RequestState from "../components/requestState";
+import SearchPanel, { type SearchList, type SearchPurpose } from "../components/searchPanel";
 import { formatFare, journeyTotals } from "../common/format";
+import { sortByDistance, uniqueByName } from "../common/nearby";
+import { sameSpot } from "../common/savedSpots";
 
 const MapView = lazy(() => import("../components/map"));
 const highlights = ["kubwa", "berger", "jabi", "wuse", "gwarinpa", "mabushi", "nyanya"];
@@ -25,59 +34,105 @@ const Home = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const navigationState = location.state as {
+    origin?: Endpoint;
     destination?: Endpoint;
     openPlanner?: boolean;
   } | null;
-  
-  const initialDestination = navigationState?.destination ?? null;
-  const catalogue = useCatalogue();
-  const {stops, places, loading, error, loadingMore, hasMoreStops, loadMoreStops, retry} = catalogue;
-  const [query, setQuery] = useState("");
-  const [expanded, setExpanded] = useState(Boolean(initialDestination || navigationState?.openPlanner));
-  const [selected, setSelected] = useState<MapSelection | null>(initialDestination?.id && initialDestination.kind !== "location" ? { kind: initialDestination.kind, id: initialDestination.id } : null);
 
-  const [view, setView] = useState<"explore" | "planner" | "journey">(initialDestination || navigationState?.openPlanner ? "planner" : "explore");
-  const [origin, setOrigin] = useState<Endpoint | null>(null);
+  const initialDestination = navigationState?.destination ?? null;
+  const initialOrigin = navigationState?.origin ?? null;
+  const { stops, places, placeTypes, loading, error, loadingMore, hasMoreStops, loadMoreStops, retry } = useCatalogue();
+  const { spots, addRecent, clearRecent, toggleSaved, setSpot } = useSavedSpots();
+  const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [expanded, setExpanded] = useState(true);
+  const [selected, setSelected] = useState<MapSelection | null>(null);
+  const [view, setView] = useState<"explore" | "search" | "planner" | "journey">(initialDestination || initialOrigin || navigationState?.openPlanner ? "planner" : "explore");
+  const [search, setSearch] = useState<{ purpose: SearchPurpose; list: SearchList }>({ purpose: "find", list: "start" });
+  const [origin, setOrigin] = useState<Endpoint | null>(initialOrigin);
   const [destination, setDestination] = useState<Endpoint | null>(initialDestination);
+  const [results, setResults] = useState<RouteResults | null>(null);
   const [trip, setTrip] = useState<PlannedTrip | null>(null);
-  
-  const selectedStop =selected?.kind === "stop" ? stops.find((stop) => stop.id === selected.id) : undefined;
+
   const selectedPlace = selected?.kind === "place" ? places.find((place) => place.id === selected.id) : undefined;
-  const selectedItem = selectedStop ?? selectedPlace;
-  const matching = query.trim()
-    ? stops.filter((stop) =>
-        stop.name.toLowerCase().includes(query.trim().toLowerCase()),
-      )
-    : [...stops]
-        .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
-        .filter(
-          (stop, index, all) =>
-            all.findIndex(
-              (item) => item.name.toLowerCase() === stop.name.toLowerCase(),
-            ) === index,
-        )
-        .slice(0, 10);
+  const selectedItem = selected?.kind === "stop" ? stops.find((stop) => stop.id === selected.id) : selectedPlace;
+  const selectedSpot: Endpoint | null = selected && selectedItem ? { ...selectedItem, kind: selected.kind } : null;
+  const describe = (spot: Endpoint) => {
+    if (spot.kind === "location") return "Your location when you added it";
+    if (spot.kind === "stop") return "Bus stop · Abuja";
+    const type = places.find((place) => place.id === spot.id)?.place_type;
+    return `${placeTypes.find((item) => item.id === type)?.name ?? "Place"} · Abuja`;
+  };
+
+  // Until we know where someone is, lead with the stops most people travel through.
+  const suggestedStops = uniqueByName(position ? sortByDistance(stops, position) : [...stops].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))).slice(0, 6);
+  const nearbyStops = selectedItem ? uniqueByName(sortByDistance(stops, selectedItem)).filter((stop) => stop.id !== selectedItem.id && stop.name.toLowerCase() !== selectedItem.name.toLowerCase()).slice(0, 5) : [];
+
+  const show = (next: typeof view) => {
+    setView(next);
+    setExpanded(true);
+  };
 
   const choose = (item: MapSelection) => {
     setSelected(item);
-    setView("explore");
-    setExpanded(true);
+    show("explore");
   };
 
-  const openPlanner = (asOrigin = false) => {
-    if (selectedItem) {
-      const endpoint: Endpoint = { ...selectedItem, kind: selected!.kind };
-      if (asOrigin) setOrigin(endpoint);
-      else setDestination(endpoint);
-    }
-    setView("planner");
-    setExpanded(true);
+  const openPlanner = (from: Endpoint | null, to: Endpoint | null) => {
+    setOrigin(from);
+    setDestination(to);
+    setResults(null);
+    setSelected(null);
+    show("planner");
   };
+
+  const openSearch = (list: SearchList = "start", purpose: SearchPurpose = "find") => {
+    setSearch({ purpose, list });
+    setSelected(null);
+    show("search");
+  };
+
+  const chooseSpot = (spot: Endpoint) => {
+    if (search.purpose !== "find") {
+      setSpot(search.purpose, spot);
+      setSearch({ purpose: "find", list: "start" });
+      return;
+    }
+    // "Use my current location" answers where the trip starts; everything else is somewhere to go.
+    if (spot.kind === "location" && ![spots.home, spots.work].some((saved) => saved && sameSpot(saved, spot))) {
+      openPlanner(spot, destination);
+      return;
+    }
+    if (spot.kind !== "location") addRecent(spot);
+    const loaded = spot.id && (spot.kind === "stop" ? stops : places).some((item) => item.id === spot.id);
+    if (loaded && spot.id && spot.kind !== "location") choose({ kind: spot.kind, id: spot.id });
+    else openPlanner(origin, spot);
+  };
+
+  const goTo = (slot: "home" | "work") => {
+    const spot = spots[slot];
+    if (spot) openPlanner(origin, spot);
+    else openSearch("start", slot);
+  };
+
+  const shortcuts = [
+    { label: "Home", icon: House, tone: "green", onClick: () => goTo("home") },
+    { label: "Work", icon: Briefcase, tone: "orange", onClick: () => goTo("work") },
+    { label: "Saved", icon: Star, tone: "amber", onClick: () => openSearch("saved") },
+    { label: "Recent", icon: Clock3, tone: "purple", onClick: () => openSearch("recent") },
+  ] as const;
+
+  const onJourney = view === "journey" && trip;
+  const overMap = view === "explore" || view === "journey";
+  const floatingBack = (label: string, onClick: () => void) => (
+    <button type="button" className="map-float app-icon-button" aria-label={label} onClick={onClick}><ChevronLeft size={20} aria-hidden="true" /></button>
+  );
 
   return (
     <MapWorkspace
       expanded={expanded}
       onExpandedChange={setExpanded}
+      layout={view === "search" ? "cover" : view === "planner" ? "page" : "sheet"}
+      sheet={onJourney ? "journey" : selectedItem ? "point" : "home"}
       map={
         <Suspense
           fallback={
@@ -94,61 +149,33 @@ const Home = () => {
                 : undefined
             }
             selected={selected}
-            onSelect={choose}
-            blocks={view === "journey" ? trip?.route_blocks : undefined}
+            onSelect={onJourney ? undefined : choose}
+            onLocate={setPosition}
+            blocks={onJourney ? trip.route_blocks : undefined}
           />
         </Suspense>
       }
-      header={
-        <>
-          <div className="mb-5 hidden tablet:block">
-            <span className="eyebrow text-[10px]">
-              <MapPin size={12} aria-hidden="true" />
-              Abuja, Nigeria
+      controls={overMap && (onJourney ? floatingBack("Back to plan", () => show("planner")) : (
+        <div className="flex items-center justify-between">
+          {selectedItem ? floatingBack("Back to all stops", () => setSelected(null)) : (
+            <span className="map-float app-title flex h-10 items-center gap-2 rounded-full pr-4 pl-3.5 text-sm">
+              <LogoMark className="text-primary h-4 w-[22px]" />
+              Hitch Hiker
             </span>
-            <h1 className="mt-2 text-[25px] leading-tight font-semibold tracking-[-0.045em]">
-              Where are you headed?
-            </h1>
-          </div>
-          <SearchBar
-            value={query}
-            onChange={(value) => {
-              setQuery(value);
-              setSelected(null);
-              setView("explore");
-              setExpanded(true);
-            }}
-            onFocus={() => {
-              setView("explore");
-              setSelected(null);
-              setExpanded(true);
-            }}
-            placeholder="Search stops"
-            label="Search stops in Abuja"
-          />
-        </>
-      }
-      collapsed={
-        <div className="flex items-center justify-between gap-4">
-          <button
-            className="min-h-11 text-left"
-            onClick={() => setExpanded(true)}
-          >
-            <span className="block text-sm font-semibold">
-              {view === "journey" && trip ? "Your journey" : (selectedItem?.name ?? "Explore Abuja")}
-            </span>
-            <span className="mt-0.5 block text-[11px] text-secondary-text">
-              {view === "journey" && trip ? formatFare(journeyTotals(trip.route_blocks).price) : "Stops, connections, and your next trip"}
-            </span>
-          </button>
-          <button
-            className="grid size-11 shrink-0 place-items-center rounded-xl bg-action text-white"
-            onClick={() => view === "journey" ? setExpanded(true) : openPlanner()}
-            aria-label={view === "journey" ? "View journey" : "Plan a trip"}
-          >
-            <ArrowUpRight size={20} aria-hidden="true" />
-          </button>
+          )}
+          <ProfileMenu />
         </div>
+      ))}
+      mascot={view === "explore" && !selectedItem && <Padi tone="orange" eyes="lookLeft" width={56} />}
+      collapsed={
+        <button type="button" className="block min-h-11 w-full text-left" onClick={() => setExpanded(true)}>
+          <span className="app-title block truncate text-lg">
+            {onJourney ? `To ${destination?.name ?? "your destination"}` : (selectedItem?.name ?? "Where are you headed?")}
+          </span>
+          <span className="mt-0.5 block text-[13px] text-secondary-text">
+            {onJourney ? formatFare(journeyTotals(trip.route_blocks).price) : selectedSpot ? describe(selectedSpot) : "Stops, connections, and your next trip"}
+          </span>
+        </button>
       }
     >
       <m.div
@@ -159,185 +186,137 @@ const Home = () => {
         transition={{ duration: 0.15 }}
       >
         {view === "planner" ? (
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none">
-            <button
-              className="mt-3 ml-5 inline-flex min-h-9 items-center gap-2 text-xs font-medium text-primary tablet:ml-6"
-              onClick={() => setView("explore")}
-            >
-              <ArrowLeft size={15} aria-hidden="true" />
-              Back to map
-            </button>
-            <Planner
-              stops={stops}
-              places={places}
-              initialOrigin={origin}
-              initialDestination={destination}
-              onPlan={(nextTrip, from, to) => {
-                setTrip(nextTrip);
-                setOrigin(from);
-                setDestination(to);
-                setSelected(null);
-                setView("journey");
-                navigate("/dashboard", { replace: true, state: null });
-              }}
-            />
-          </div>
-        ) : view === "journey" && trip ? (
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none">
-            <JourneyDetails
-              key={trip.trip_id}
-              tripId={trip.trip_id}
-              blocks={trip.route_blocks}
-              onClose={() => setView("planner")}
-            />
-          </div>
-        ) : selectedItem ? (
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 tablet:px-6">
-            <button
-              className="mb-4 inline-flex min-h-8 items-center gap-2 text-xs font-medium text-primary"
-              onClick={() => setSelected(null)}
-            >
-              <ArrowLeft size={15} aria-hidden="true" />
-              All stops
-            </button>
-            <span className="eyebrow block text-[10px]">
-              {selectedStop ? "Boarding point" : "Place"}
-            </span>
-            <h2 className="mt-2 text-2xl leading-tight font-semibold tracking-[-0.045em]">
-              {selectedItem.name}
-            </h2>
-            <p className="mt-3 text-xs text-secondary-text">Abuja, Nigeria</p>
-            {selectedPlace && (
-              <p className="mt-4 text-sm leading-relaxed text-secondary-text">
-                {selectedPlace.description}
-              </p>
+          <Planner
+            stops={stops}
+            places={places}
+            origin={origin}
+            destination={destination}
+            onEndpointsChange={(from, to) => { setOrigin(from); setDestination(to); }}
+            results={results}
+            onResults={setResults}
+            onClose={() => show("explore")}
+            onChoose={(nextTrip) => {
+              setTrip(nextTrip);
+              if (destination && destination.kind !== "location") addRecent(destination);
+              show("journey");
+              navigate("/dashboard", { replace: true, state: null });
+            }}
+          />
+        ) : view === "search" ? (
+          <SearchPanel
+            key={search.purpose}
+            purpose={search.purpose}
+            list={search.list}
+            onListChange={(list) => setSearch({ purpose: "find", list })}
+            stops={stops}
+            places={places}
+            spots={spots}
+            describe={describe}
+            onChoose={chooseSpot}
+            onSetSpot={(slot) => openSearch("start", slot)}
+            onToggleSaved={toggleSaved}
+            onClearRecent={clearRecent}
+            onBack={() => show("explore")}
+            loading={loading}
+            error={error}
+            onRetry={retry}
+            hasMore={hasMoreStops}
+            loadingMore={loadingMore}
+            onLoadMore={() => void loadMoreStops()}
+          />
+        ) : onJourney ? (
+          <JourneyDetails
+            key={trip.trip_token}
+            tripToken={trip.trip_token}
+            from={origin?.name ?? "Starting point"}
+            to={destination?.name ?? "your destination"}
+            blocks={trip.route_blocks}
+            backLabel="Back to plan"
+            onClose={() => show("planner")}
+            onSwap={() => openPlanner(destination, origin)}
+            onPlanAgain={() => openPlanner(origin, destination)}
+          />
+        ) : selectedSpot && selectedItem ? (
+          <PointDetails
+            name={selectedItem.name}
+            detail={selectedPlace ? describe(selectedSpot) : "Bus stop · Abuja, Nigeria"}
+            description={selectedPlace?.description}
+            saved={spots.saved.some((spot) => sameSpot(spot, selectedSpot))}
+            onToggleSaved={() => toggleSaved(selectedSpot)}
+            onClose={() => setSelected(null)}
+            onDirections={() => openPlanner(origin && !sameSpot(origin, selectedSpot) ? origin : null, selectedSpot)}
+            onStartHere={() => openPlanner(selectedSpot, destination && !sameSpot(destination, selectedSpot) ? destination : null)}
+            onReport={() =>
+              navigate("/dashboard/contribute", {
+                state: {
+                  targetType: selected!.kind,
+                  targetId: selectedItem.id,
+                },
+              })
+            }
+          >
+            {nearbyStops.length > 0 && (
+              <section className="mt-5" aria-labelledby="nearby-stops-title">
+                <h2 id="nearby-stops-title" className="app-section-title">Stops nearby</h2>
+                <ul className="mt-1">
+                  {nearbyStops.map((stop) => (
+                    <CatalogueRow key={stop.id} icon={BusFront} name={stop.name} detail="Bus stop · Abuja" onClick={() => choose({ kind: "stop", id: stop.id })} />
+                  ))}
+                </ul>
+              </section>
             )}
-            <button
-              className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-action text-sm font-semibold text-white hover:bg-action-hover"
-              onClick={() => openPlanner()}
-            >
-              Get directions
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </button>
-            <button
-              className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs font-medium text-primary"
-              onClick={() => openPlanner(true)}
-            >
-              <MapPin size={15} aria-hidden="true" />
-              Use as starting point
-            </button>
-            <button
-              className="mt-1 flex min-h-11 items-center gap-2 text-xs text-secondary-text hover:text-primary"
-              onClick={() =>
-                navigate("/dashboard/contribute", {
-                  state: {
-                    targetType: selected!.kind,
-                    targetId: selectedItem.id,
-                  },
-                })
-              }
-            >
-              <Flag size={14} aria-hidden="true" />
-              Report an issue
-            </button>
-          </div>
+          </PointDetails>
         ) : (
           <>
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-divider px-5 py-3.5 tablet:px-6">
-              <h2 className="text-xs font-semibold">
-                {query.trim() ? "Search results" : "Explore stops"}
-              </h2>
-              {query.trim() && (
-                <span className="text-[10px] text-secondary-text">
-                  {matching.length} matches
-                </span>
-              )}
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-tab-bar scrollbar-none tablet:px-5 tablet:pt-[22px]">
+              <div className="flex items-center justify-between gap-3">
+                <h1 className="app-title text-xl tablet:text-[22px]">Where are you headed?</h1>
+                <span className="hidden tablet:block"><Padi tone="orange" pose="wave" eyes="happy" width={50} /></span>
+              </div>
+              <button
+                type="button"
+                className="mt-3 flex h-12 w-full items-center gap-2.5 rounded-3xl bg-field px-4 text-left text-sm text-secondary-text transition-colors hover:bg-track"
+                onClick={() => openSearch()}
+              >
+                <Search size={18} className="shrink-0 text-primary" aria-hidden="true" />
+                Search a stop or place
+              </button>
+              <div className="mt-[18px] flex justify-between tablet:justify-around">
+                {shortcuts.map(({ label, icon, tone, onClick }) => (
+                  <button key={label} type="button" className="flex w-[78px] flex-col items-center gap-2 text-xs leading-4 font-medium" onClick={onClick}>
+                    <IconTile icon={icon} tone={tone} size="large" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <h2 className="app-section-title">{position ? "Stops near you" : "Popular stops"}</h2>
+                {stops.length > suggestedStops.length && <button type="button" className="app-link" onClick={() => openSearch("all")}>See all</button>}
+              </div>
               <RequestState
                 loading={loading && !stops.length}
                 error={!stops.length ? error : null}
-                empty={!loading && !error && !matching.length}
-                title={
-                  query ? "No matching stops loaded" : "Stops are on their way"
-                }
-                description={
-                  hasMoreStops
-                    ? "Load more stops below to expand your search."
-                    : "Try another name or check back as the city’s routes grow."
-                }
+                empty={!loading && !error && !stops.length}
+                title="Stops are on their way"
+                description="Check back as the city’s routes grow."
                 onRetry={retry}
               />
               {error && stops.length > 0 && (
-                <p
-                  role="alert"
-                  className="border-b border-divider px-5 py-3 text-xs leading-relaxed text-secondary-text"
-                >
+                <p role="alert" className="mt-3 rounded-2xl bg-field p-3.5 text-[13px] leading-relaxed text-secondary-text">
                   {error}
-                  <button
-                    className="ml-2 font-semibold text-primary underline"
-                    onClick={retry}
-                  >
-                    Retry
-                  </button>
+                  <button type="button" className="ml-2 font-semibold text-primary underline" onClick={retry}>Retry</button>
                 </p>
               )}
-              <ul className="divide-y divide-divider/70">
-                {matching.map((stop) => (
-                  <li key={stop.id}>
-                    <button
-                      className="flex min-h-[76px] w-full items-center gap-3 px-4 py-2 text-left hover:bg-page tablet:px-5"
-                      onClick={() => choose({ kind: "stop", id: stop.id })}
-                    >
-                      <span className="shrink-0">
-                        <BusStopIcon />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium leading-snug">
-                          {stop.name}
-                        </span>
-                        <span className="mt-1 block text-[11px] text-secondary-text">
-                          Bus stop · Abuja
-                        </span>
-                      </span>
-                      <ChevronRight
-                        size={16}
-                        className="shrink-0 text-input-outline"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </li>
+              <ul className="mt-1">
+                {suggestedStops.map((stop) => (
+                  <CatalogueRow key={stop.id} icon={BusFront} name={stop.name} detail="Bus stop · Abuja" onClick={() => choose({ kind: "stop", id: stop.id })} />
                 ))}
               </ul>
-              {hasMoreStops && (
-                <div className="px-5 py-4">
-                  <p className="mb-2 text-[11px] leading-relaxed text-secondary-text">
-                    Expand your search with more stops.
-                  </p>
-                  <button
-                    className="inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-primary disabled:opacity-50"
-                    disabled={loadingMore || loading}
-                    onClick={() => void loadMoreStops()}
-                  >
-                    {loadingMore && (
-                      <LoaderCircle
-                        size={14}
-                        className="animate-spin"
-                        aria-hidden="true"
-                      />
-                    )}
-                    Load more stops
-                  </button>
-                </div>
-              )}
             </div>
-            <div className="shrink-0 border-t border-divider bg-surface px-5 py-4 tablet:px-6">
-              <button
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-action text-sm font-semibold text-white hover:bg-action-hover"
-                onClick={() => openPlanner()}
-              >
+            <div className="hidden shrink-0 px-5 pt-3 pb-[22px] tablet:block">
+              <button type="button" className="app-button" onClick={() => openPlanner(origin, destination)}>
+                <Navigation2 size={17} aria-hidden="true" />
                 Plan a trip
-                <ArrowUpRight size={19} aria-hidden="true" />
               </button>
             </div>
           </>

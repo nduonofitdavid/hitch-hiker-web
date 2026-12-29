@@ -1,104 +1,53 @@
-import { useRef } from "react";
-import { Link } from "react-router";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { MapPin } from "lucide-react";
 
-import TwoPhones from "./twoPhones";
+import type { Feature } from "./featureDialog";
+import Cityscape from "./cityscape";
+import Padi from "./padi";
+import TripSearch from "./tripSearch";
 
-const Hero = () => {
-  const scope = useRef<HTMLElement>(null);
+const Hero = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void }) => (
+  <section
+    id="top"
+    aria-labelledby="hero-heading"
+    data-nav-theme="dark"
+    className="relative overflow-clip bg-hitch px-8 pt-[150px] text-white"
+  >
+    <div className="relative z-2 mx-auto flex max-w-[880px] flex-col items-center gap-[26px] text-center">
+      <span className="inline-flex items-center gap-2.5 rounded-full border border-white/45 py-2 pr-4 pl-3 text-sm leading-[1.21] font-semibold">
+        <MapPin size={16} aria-hidden="true" />
+        Now live in Abuja, FCT
+      </span>
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-        tl.from(".hero-line", { yPercent: 110, duration: 1, stagger: 0.09 })
-          .from(
-            ".hero-fade",
-            { autoAlpha: 0, duration: 0.7, stagger: 0.1 },
-            "-=0.55",
-          )
-          .from(".hero-phones", { autoAlpha: 0, x: 32, duration: 1.1 }, "<");
-      });
-
-      return () => mm.revert();
-    },
-    { scope },
-  );
-
-  return (
-    <section
-      ref={scope}
-      aria-labelledby="hero-heading"
-      data-nav-theme="dark"
-      className="relative isolate overflow-hidden bg-black text-white"
-    >
-      {/* A faint pool of light behind the phones */}
-      <div
-        aria-hidden="true"
-        className="
-          pointer-events-none absolute -right-[10%] top-1/2 -z-10
-          h-[80%] w-[70%] -translate-y-1/2
-          bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.08)_0%,transparent_65%)]
-        "
-      />
-
-      <div
-        className="
-          mx-auto grid min-h-svh w-full max-w-[1200px]
-          grid-cols-1 content-center items-center gap-y-12
-          px-5 pb-[clamp(64px,10svh,112px)] pt-[clamp(96px,16svh,144px)]
-          sm:px-8
-          lg:px-12
-          sm:landscape:grid-cols-12 sm:landscape:gap-x-8
-        "
+      <h1
+        id="hero-heading"
+        className="font-heading text-[40px] leading-[1.02] min-[521px]:text-[clamp(46px,6.4vw,84px)] min-[521px]:leading-[1.02] font-semibold tracking-[-0.035em]"
       >
-        {/* Words */}
-        <div className="max-w-[34rem] sm:landscape:col-span-6">
-          <h1
-            id="hero-heading"
-            className="text-[clamp(2.75rem,1rem+5.6vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.05em]"
-          >
-            <span className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
-              <span className="hero-line block">Find your</span>
-            </span>
-            <span className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
-              <span className="hero-line block">way around.</span>
-            </span>
-          </h1>
+        Find your way around Abuja.
+      </h1>
 
-          <p className="hero-fade mt-6 max-w-[27rem] text-[clamp(1.0625rem,0.97rem+0.4vw,1.25rem)] leading-[1.5] text-white/70">
-            Plan a public transport journey and know where to board, transfer
-            and get off. Built for Nigerian cities, starting with Abuja.
-          </p>
+      <p className="max-w-[640px] text-[15px] leading-[1.55] min-[521px]:text-xl min-[521px]:leading-[1.55] text-white/90">
+        Tell us where you’re starting and where you’re going. You’ll get a step
+        by step journey plan: where to walk, where to board, where to change
+        and where to get off, with time and fare for each stage.
+      </p>
 
-          <div className="hero-fade mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <Link
-              to="/dashboard"
-              className="inline-flex h-12 items-center rounded-full bg-action text-white px-7 text-[15px] font-medium text-black transition-colors duration-200 hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            >
-              Plan a journey
-            </Link>
+      <TripSearch onOpenFeature={onOpenFeature} />
 
-            <a
-              href="#coverage"
-              className="text-[15px] font-medium text-white/70 underline decoration-white/30 underline-offset-[6px] transition-colors duration-200 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            >
-              See where it works
-            </a>
-          </div>
-        </div>
+      <p className="text-[15px] leading-[1.21] min-[521px]:text-sm min-[521px]:leading-[1.21] text-white/85">
+        Free to use. Built on transport data collected locally.
+      </p>
+    </div>
 
-        {/* Phones */}
-        <div className="hero-phones relative min-w-0 sm:landscape:col-span-6">
-          <TwoPhones />
-        </div>
+    <Cityscape
+      variant="white"
+      alt="Abuja’s skyline with the National Mosque, Aso Rock and a bus waiting at the stop, with trains, buses and taxis moving past"
+      className="mt-9 min-w-[1000px]"
+    >
+      <div className="absolute bottom-[1.5%] left-[48.5%] z-3">
+        <Padi pose="back" tone="white" gear="backpack" width={54} />
       </div>
-    </section>
-  );
-};
+    </Cityscape>
+  </section>
+);
 
 export default Hero;

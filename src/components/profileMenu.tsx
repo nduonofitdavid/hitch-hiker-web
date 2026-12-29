@@ -260,7 +260,7 @@ const ProfileMenu = ({
 
   return (
     <>
-      <div ref={containerRef} className="relative ml-auto tablet:ml-0">
+      <div ref={containerRef} className="relative shrink-0">
         {/* Profile trigger */}
         <button
           ref={triggerRef}
