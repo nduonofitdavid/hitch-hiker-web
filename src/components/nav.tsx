@@ -1,87 +1,55 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { NavLink } from "react-router";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, useLocation } from "react-router";
+import { ArrowRight } from "lucide-react";
 
-import { assets } from "../assets/assets";
 import type { Feature } from "./featureDialog";
 import useAuth from "../hooks/useAuth";
+import LogoMark from "./logoMark";
 import ProfileMenu from "./profileMenu";
 
 type Theme = "dark" | "light";
 
-const NAV_SAMPLE_Y = 32;
+// Roughly the middle of the bar.
+const NAV_SAMPLE_Y = 50;
 
 const navLinks = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/#about" },
-  { label: "Contribute", href: "/#contribute" },
+  { label: "How it works", href: "/#how" },
+  { label: "Coverage", href: "/#coverage" },
+  { label: "FAQ", href: "/#faq" },
 ] as const;
 
-const tones: Record<
-  Theme,
-  {
-    text: string;
-    link: string;
-    surface: string;
-    solid: string;
-    button: string;
-    logo: string;
-  }
-> = {
+const tones: Record<Theme, { text: string; top: string; scrolled: string; button: string }> = {
   dark: {
     text: "text-white",
-    link: "text-white/65 hover:text-white",
-    surface: "border-white/10 bg-black/75 backdrop-blur-lg",
-    solid: "border-white/10 bg-black",
-    button: "bg-white text-black hover:bg-white/85",
-    logo: "",
+    top: "border-white/40",
+    scrolled: "border-white/22 bg-midnight/35",
+    button: "bg-white text-midnight",
   },
   light: {
-    text: "text-black",
-    link: "text-black/60 hover:text-black",
-    surface: "border-black/10 bg-white/80 backdrop-blur-lg",
-    solid: "border-black/10 bg-white",
-    button: "bg-black text-white hover:bg-black/80",
-    logo: "brightness-0",
+    text: "text-midnight",
+    top: "border-midnight/12",
+    scrolled: "border-midnight/12 bg-white/62",
+    button: "bg-hitch text-white",
   },
 };
 
-const Nav = ({
-  onOpenFeature,
-}: {
-  onOpenFeature: (feature: Feature) => void;
-}) => {
+const Nav = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void }) => {
   const { user, isLoading } = useAuth();
-  const shouldReduceMotion = useReducedMotion() ?? false;
-
+  const { pathname } = useLocation();
   const headerRef = useRef<HTMLElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const menuId = useId();
-
   const [theme, setTheme] = useState<Theme>("dark");
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isNavHidden, setIsNavHidden] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
   const tone = tones[theme];
-  const isHidden = isNavHidden && !isMenuOpen;
 
   useEffect(() => {
-    let previousY = window.scrollY;
-    let previousDirection = 0;
-    let accumulatedScroll = 0;
     let frame = 0;
 
-    // Reads the colour of whatever section is currently behind the bar.
+    // Reads the colour of whatever section is currently behind the bar, or the
+    // app theme on pages that don't mark their sections.
     const sampleTheme = () => {
-      const stack = document.elementsFromPoint(
-        window.innerWidth / 2,
-        NAV_SAMPLE_Y,
-      );
+      let next: Theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
 
-      let next: Theme = "dark";
-
-      for (const element of stack) {
+      for (const element of document.elementsFromPoint(window.innerWidth / 2, NAV_SAMPLE_Y)) {
         if (headerRef.current?.contains(element)) continue;
 
         const themed = element.closest<HTMLElement>("[data-nav-theme]");
@@ -92,47 +60,10 @@ const Nav = ({
       }
 
       setTheme(next);
-    };
-
-    const handleScroll = () => {
-      const currentY = Math.max(0, window.scrollY);
-      const delta = currentY - previousY;
-
-      previousY = currentY;
-      setIsScrolled(currentY > 10);
-
-      // Keep the navigation visible near the top of the page.
-      if (currentY <= 80) {
-        setIsNavHidden(false);
-        previousDirection = 0;
-        accumulatedScroll = 0;
-        return;
-      }
-
-      if (Math.abs(delta) < 1) return;
-
-      const direction = Math.sign(delta);
-
-      // Start a fresh distance measurement whenever scroll direction changes.
-      if (direction !== previousDirection) {
-        previousDirection = direction;
-        accumulatedScroll = delta;
-      } else {
-        accumulatedScroll += delta;
-      }
-
-      // A small threshold stops the bar flickering during tiny scroll changes.
-      if (direction > 0 && accumulatedScroll >= 10) {
-        setIsNavHidden(true);
-        accumulatedScroll = 0;
-      } else if (direction < 0 && accumulatedScroll <= -8) {
-        setIsNavHidden(false);
-        accumulatedScroll = 0;
-      }
+      setIsScrolled(window.scrollY > 24);
     };
 
     const onScroll = () => {
-      handleScroll();
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(sampleTheme);
     };
@@ -148,173 +79,61 @@ const Nav = ({
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("load", onScroll);
     };
-  }, []);
-
-  // The menu only exists below the md breakpoint, so close it when the
-  // window grows past that.
-  useEffect(() => {
-    const query = window.matchMedia("(min-width: 768px)");
-    const closeOnWide = (event: MediaQueryListEvent) => {
-      if (event.matches) setIsMenuOpen(false);
-    };
-
-    query.addEventListener("change", closeOnWide);
-    return () => query.removeEventListener("change", closeOnWide);
-  }, []);
-
-  const closeMenu = () => setIsMenuOpen(false);
-
-  const openApp = () => {
-    closeMenu();
-    onOpenFeature("signin");
-  };
-
-  const surface = isMenuOpen
-    ? tone.solid
-    : isScrolled
-      ? tone.surface
-      : "border-transparent bg-transparent";
+  }, [pathname]);
 
   return (
-    <motion.header
+    <header
       ref={headerRef}
-      initial={false}
-      animate={{
-        y: isHidden ? "-115%" : "0%",
-        opacity: isHidden ? 0 : 1,
-      }}
-      transition={
-        shouldReduceMotion
-          ? { duration: 0 }
-          : { type: "spring", stiffness: 340, damping: 36, mass: 0.8 }
-      }
-      style={{ pointerEvents: isHidden ? "none" : "auto" }}
-      onFocusCapture={() => setIsNavHidden(false)}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && isMenuOpen) {
-          closeMenu();
-          toggleRef.current?.focus();
-        }
-      }}
-      className="fixed inset-x-0 top-0 z-50 will-change-transform"
+      className="pointer-events-none fixed inset-x-0 top-[max(16px,env(safe-area-inset-top))] z-50 flex justify-center px-4 font-body"
     >
       <a
-        className="absolute left-4 top-3 z-[60] -translate-y-[200%] rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black focus:translate-y-0"
+        className="pointer-events-auto absolute top-3 left-4 z-[60] -translate-y-[250%] rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black focus:translate-y-0"
         href="#main-content"
       >
         Skip to content
       </a>
 
       <div
-        className={`border-b pt-[env(safe-area-inset-top)] transition-colors duration-300 ${surface} ${tone.text}`}
+        className={`pointer-events-auto flex min-h-[68px] w-full max-w-[1240px] items-center justify-between gap-5 rounded-full border py-2.5 pr-3 pl-6 transition-[background-color,border-color,color,box-shadow] duration-350 ${tone.text} ${
+          isScrolled
+            ? `shadow-[0_12px_40px_rgba(10,18,48,.18)] backdrop-blur-[18px] backdrop-saturate-160 ${tone.scrolled}`
+            : tone.top
+        }`}
       >
-        <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-          {/* Brand */}
-          <NavLink
-            to="/"
-            aria-label="Hitch Hiker home"
-            onClick={closeMenu}
-            className="flex shrink-0 items-center gap-2.5 text-[15px] font-semibold leading-none tracking-[-0.02em] sm:text-base"
-          >
-            <img
-              className={`h-auto w-7 transition-[filter] duration-300 sm:w-8 ${tone.logo}`}
-              src={assets.logoPlainWhite}
-              alt=""
-              width="44"
-              height="32"
-            />
-            <span className="whitespace-nowrap">Hitch Hiker</span>
-          </NavLink>
+        <NavLink to="/" aria-label="Hitch Hiker home" className="flex items-center gap-3">
+          <LogoMark className="h-[27px] w-[38px] shrink-0" />
+          <span className="font-heading text-[21px] leading-[1.21] font-semibold tracking-[-0.02em] whitespace-nowrap">
+            Hitch Hiker
+          </span>
+        </NavLink>
 
-          {/* Links */}
-          <nav
-            className="hidden flex-1 items-center justify-center gap-10 md:flex"
-            aria-label="Main navigation"
-          >
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className={`inline-flex h-10 items-center whitespace-nowrap text-sm leading-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current ${tone.link}`}
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
-          {/* Account and menu */}
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-            <button
-              ref={toggleRef}
-              type="button"
-              aria-expanded={isMenuOpen}
-              aria-controls={menuId}
-              onClick={() => setIsMenuOpen((open) => !open)}
-              className={`inline-flex h-10 items-center px-3 text-sm font-medium leading-none md:hidden focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current ${
-                user ? "" : "-mr-3 sm:mr-0"
-              }`}
+        <nav className="hidden gap-6 min-[861px]:flex" aria-label="Main navigation">
+          {navLinks.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              className="border-b-2 border-transparent px-1.5 py-2.5 text-[15px] leading-[1.21] font-medium hover:border-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
             >
-              {isMenuOpen ? "Close" : "Menu"}
-            </button>
+              {link.label}
+            </a>
+          ))}
+        </nav>
 
-            {user ? (
-              <ProfileMenu />
-            ) : (
-              <button
-                type="button"
-                onClick={openApp}
-                disabled={isLoading}
-                className={`hidden h-10 items-center justify-center rounded-full px-5 text-sm font-medium leading-none transition-colors duration-200 disabled:cursor-wait disabled:opacity-60 sm:inline-flex ${tone.button}`}
-              >
-                {isLoading ? "Loading…" : "Open app"}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Menu for narrow screens */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.div
-            id={menuId}
-            key="menu"
-            initial={shouldReduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
-            className={`absolute inset-x-0 top-full max-h-[calc(100svh-4rem)] overflow-y-auto border-b md:hidden ${tone.solid} ${tone.text}`}
+        {user ? (
+          <ProfileMenu />
+        ) : (
+          <button
+            type="button"
+            onClick={() => onOpenFeature("signin")}
+            disabled={isLoading}
+            className={`landing-button gap-2 px-[22px] py-[13px] text-[15px] leading-[1.21] whitespace-nowrap disabled:cursor-wait disabled:opacity-60 ${tone.button}`}
           >
-            <nav
-              aria-label="Mobile navigation"
-              className="mx-auto w-full max-w-[1200px] px-5 pb-8 pt-2 sm:px-8"
-            >
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={closeMenu}
-                  className="block py-3 text-[clamp(1.75rem,7vw,2.25rem)] font-semibold leading-tight tracking-[-0.04em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
-                >
-                  {link.label}
-                </a>
-              ))}
-
-              {!user && (
-                <button
-                  type="button"
-                  onClick={openApp}
-                  disabled={isLoading}
-                  className={`mt-6 inline-flex h-12 w-full items-center justify-center rounded-full text-sm font-medium leading-none transition-colors duration-200 disabled:cursor-wait disabled:opacity-60 sm:hidden ${tone.button}`}
-                >
-                  {isLoading ? "Loading…" : "Open app"}
-                </button>
-              )}
-            </nav>
-          </motion.div>
+            {isLoading ? "Loading…" : "Open app"}
+            <ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" />
+          </button>
         )}
-      </AnimatePresence>
-    </motion.header>
+      </div>
+    </header>
   );
 };
 

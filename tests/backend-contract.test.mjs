@@ -6,7 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 
-let server, api, transit, activity, walkingApi, catalogue, format, walking, legs, sessions, JourneyLeg, WalkingSegmentForm;
+let server, api, transit, activity, catalogue, format, legs, sessions, auth, routes, spots, JourneyLeg, JourneySteps;
 let requests = [];
 let respond;
 
@@ -28,14 +28,15 @@ before(async () => {
   ({ api } = await server.ssrLoadModule("/src/common/api.ts"));
   transit = await server.ssrLoadModule("/src/common/transit.ts");
   activity = await server.ssrLoadModule("/src/common/adminActivity.ts");
-  walkingApi = await server.ssrLoadModule("/src/common/adminWalking.ts");
   catalogue = await server.ssrLoadModule("/src/common/adminCatalogue.ts");
   format = await server.ssrLoadModule("/src/common/format.ts");
-  walking = await server.ssrLoadModule("/src/common/walking.ts");
+  auth = await server.ssrLoadModule("/src/common/auth.ts");
   legs = await server.ssrLoadModule("/src/common/journeyLeg.ts");
   sessions = await server.ssrLoadModule("/src/common/session.ts");
   ({ default: JourneyLeg } = await server.ssrLoadModule("/src/components/journeyLeg.tsx"));
-  ({ default: WalkingSegmentForm } = await server.ssrLoadModule("/src/components/admin/walkingSegmentForm.tsx"));
+  ({ default: JourneySteps } = await server.ssrLoadModule("/src/components/journeySteps.tsx"));
+  routes = await server.ssrLoadModule("/src/common/routeOptions.ts");
+  spots = await server.ssrLoadModule("/src/common/savedSpots.ts");
   globalThis.localStorage = { getItem: () => "test-token" };
   api.defaults.adapter = async (config) => {
     requests.push(config);
@@ -73,7 +74,7 @@ test("missing itinerary detail is rejected instead of displayed as an empty jour
 });
 
 test("stop-ID transit preserves physical endpoints and coordinate planning stays explicit", async () => {
-  respond = () => ({ trip_id: "planned", route_count: 0, route_blocks: [] });
+  respond = () => ({ trip_token: "signed-plan", route_count: 0, route_blocks: [] });
   const origin = { kind: "stop", id: "physical-from", name: "Origin", latitude: 9.06, longitude: 7.4 };
   const destination = { kind: "stop", id: "physical-to", name: "Destination", latitude: 9.07, longitude: 7.42 };
   await transit.planTrip(origin, destination, "transit", 1);
@@ -95,29 +96,6 @@ test("status pagination reaches older completed trips and reuses summary batches
   const planned = await transit.listTripPage(cache, { tripStatus: 0, offset: 20, limit: 21 });
   assert.equal(planned[0].id, "planned-20");
   assert.equal(requests.length, 2);
-});
-
-test("walking geometry preserves longitude first and rejects invalid path shapes", () => {
-  assert.deepEqual(walking.parseWalkingGeometry("[[7.4,9.06],[7.41,9.07]]"), [[7.4, 9.06], [7.41, 9.07]]);
-  for (const invalid of ["bad json", "null", "[]", "[[7,9]]", "[[7,91],[7,9]]", "[[181,9],[7,9]]", '[["7",9],[7,9]]', "[[7,9,0],[7,9]]", "[[1e999,9],[7,9]]", JSON.stringify(Array(10001).fill([7, 9]))]) {
-    assert.throws(() => walking.parseWalkingGeometry(invalid));
-  }
-});
-
-test("walking management uses directed payloads and the activity endpoint", async () => {
-  const payload = { from_stop_id: "from", to_stop_id: "to", time: 4, geometry: [[7.4, 9.06], [7.41, 9.07]], is_active: false };
-  respond = ({ method }) => method === "get" ? [] : ({ ...payload, id: "walk-1", price: 0 });
-  await walkingApi.listWalkingSegments(20);
-  await walkingApi.saveWalkingSegment(payload);
-  await walkingApi.saveWalkingSegment({ ...payload, time: 5 }, "walk-1");
-  await walkingApi.setWalkingSegmentActivity("walk-1", false);
-  assert.deepEqual(requests.map((request) => [request.method, request.url]), [
-    ["get", "/admin/walking-segments"], ["post", "/admin/walking-segments"],
-    ["put", "/admin/walking-segments/walk-1"], ["put", "/admin/walking-segments/walk-1/activity"],
-  ]);
-  assert.equal(requests[0].params.offset, 20);
-  assert.deepEqual(JSON.parse(requests[1].data), payload);
-  assert.equal(requests[3].params.is_active, false);
 });
 
 test("administrator stop search sends the typed name and activity filter to the database endpoint", async () => {
@@ -143,34 +121,81 @@ test("saved stop selections resolve by ID without excluding inactive endpoints",
   await assert.rejects(catalogue.getAdminStop("missing"), /no longer available/);
 });
 
-test("walking entry uses two searchable stop choices with internal ID fields", () => {
-  const html = renderToStaticMarkup(createElement(WalkingSegmentForm, { onSaved: () => {}, onCancel: () => {} }));
-  assert.equal((html.match(/role="combobox"/g) ?? []).length, 2);
-  assert.match(html, /type="hidden" name="from_stop_id"/);
-  assert.match(html, /type="hidden" name="to_stop_id"/);
-  assert.match(html, /Search by stop name/);
-  assert.doesNotMatch(html, /Physical stop UUID|Stop reference \(UUID\)/);
-});
-
-test("walking leg types work without mode names and legacy Walk legs remain readable", () => {
-  for (const leg_type of ["transfer_walk", "access_walk", "egress_walk"]) {
-    assert.equal(legs.journeyLeg(block({ leg_type, route: null })).walking, true);
-  }
+test("shared itinerary rendering distinguishes walks from reportable rides", () => {
   assert.equal(legs.journeyLeg(block()).walking, true);
-  assert.equal(legs.journeyLeg(block({ leg_type: "ride", route: { transport_modes: ["Bus"] } })).walking, false);
-});
-
-test("shared itinerary rendering distinguishes walking transfers from reportable rides", () => {
-  const render = (value) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement("ol", null, createElement(JourneyLeg, { block: value, index: 0, last: true, reportable: true, showReferences: true }))));
-  const transfer = render(block({ leg_type: "transfer_walk", walking_segment_id: "walk-1" }));
-  assert.match(transfer, /Walk to the next boarding point/);
-  assert.match(transfer, /No fare/);
-  assert.match(transfer, /walk-1/);
-  assert.doesNotMatch(transfer, /Report this route/);
-  const ride = render(block({ leg_type: "ride", route_id: "ride-1", route: { time: 5, price: 100, transport_modes: ["Bus"] } }));
-  assert.match(ride, /Report this route/);
+  const render = (value) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement("ol", null, createElement(JourneyLeg, { block: value, index: 0, last: true, showReferences: true }))));
+  const walk = render(block({ route_id: "walk-1" }));
+  assert.match(walk, /No fare/);
+  const ride = render(block({ route_id: "ride-1", route: { time: 5, price: 100, transport_modes: ["Bus"] } }));
   assert.match(ride, /ride-1/);
   assert.doesNotMatch(ride, /No fare/);
+});
+
+test("journey steps offer a report link on rides but never on walks", () => {
+  const ride = block({ route_id: "ride-1", route: { time: 5, price: 100, transport_modes: ["Bus"] } });
+  const render = (blocks, reportEach = true) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(JourneySteps, { blocks, reportEach })));
+  assert.doesNotMatch(render([block({ route_id: "walk-1" })]), /Report this route/);
+  assert.match(render([ride]), /Report this route/);
+  assert.doesNotMatch(render([ride], false), /Report this route/);
+  assert.match(render([ride, ride]), /Change at Origin/);
+});
+
+test("suggested routes merge identical plans and sort by fare or time", () => {
+  const plan = (token, price, time, legsCount = 1) => ({ trip_token: token, route_count: 1, route_blocks: Array.from({ length: legsCount }, () => block({ route: { time, price, transport_modes: ["Bus"] } })) });
+  const same = routes.routeOptions([{ trip: plan("a", 100, 9), mode: "transit", tag: "Lowest fare" }, { trip: plan("b", 100, 9), mode: "transit", tag: "Fastest" }]);
+  assert.deepEqual(same.map(({ trip, tags }) => [trip.trip_token, tags]), [["a", ["Lowest fare", "Fastest"]]]);
+  const two = routes.routeOptions([{ trip: plan("cheap", 100, 9, 2), mode: "transit" }, { trip: plan("quick", 300, 4), mode: "transit" }]);
+  assert.deepEqual(routes.sortOptions(two, "price").map(({ trip }) => trip.trip_token), ["cheap", "quick"]);
+  assert.deepEqual(routes.sortOptions(two, "time").map(({ trip }) => trip.trip_token), ["quick", "cheap"]);
+  assert.deepEqual(routes.legChain(two[0].trip.route_blocks), ["bus", "change", "bus"]);
+});
+
+test("spots kept on the device survive damaged storage and stay unique", () => {
+  assert.deepEqual(spots.parseSpots("{oops"), spots.emptySpots);
+  assert.deepEqual(spots.parseSpots('{"home":{"name":"x"},"saved":7}'), spots.emptySpots);
+  const spot = (id) => ({ kind: "stop", id, name: id, latitude: 9, longitude: 7 });
+  let kept = spots.emptySpots;
+  for (const id of ["a", "b", "a"]) kept = spots.withRecent(kept, spot(id));
+  assert.deepEqual(kept.recent.map(({ id }) => id), ["a", "b"]);
+  kept = spots.withSavedToggled(kept, spot("a"));
+  assert.equal(kept.saved.length, 1);
+  assert.equal(spots.withSavedToggled(kept, spot("a")).saved.length, 0);
+});
+
+test("an accepted plan is sent back unchanged and returns the saved trip", async () => {
+  respond = () => ({ ...summary(), itinerary: [block()] });
+  assert.equal((await transit.acceptTrip("signed-plan")).id, "trip-1");
+  assert.equal(requests[0].url, "/trip/accept");
+  assert.deepEqual(JSON.parse(requests[0].data), { trip_token: "signed-plan" });
+});
+
+test("Google sign-in returns the saved verifier once and rejects a mismatched state", async () => {
+  const saved = new Map();
+  globalThis.sessionStorage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value), removeItem: (key) => saved.delete(key) };
+  let destination;
+  globalThis.window = { location: { assign: (url) => { destination = url; } } };
+  try {
+    respond = ({ url }) => url === "/auth/google/authorize" ? { authorization_url: "https://accounts.google.test", state: "state-1", code_verifier: "verifier-1" } : { access_token: "token-1", id: "user-1" };
+    await auth.startGoogleSignIn();
+    assert.equal(destination, "https://accounts.google.test");
+    assert.equal((await auth.loginWithGoogle("code-1", "state-1")).token, "token-1");
+    assert.deepEqual(JSON.parse(requests[1].data), { code: "code-1", code_verifier: "verifier-1" });
+    await assert.rejects(auth.loginWithGoogle("code-1", "state-1"), /expired/);
+    await auth.startGoogleSignIn();
+    await assert.rejects(auth.loginWithGoogle("code-2", "forged"), /expired/);
+    assert.equal(requests.filter((request) => request.url === "/auth/google/login").length, 1);
+  } finally {
+    delete globalThis.sessionStorage;
+    delete globalThis.window;
+  }
+});
+
+test("account emails stay out of request URLs", async () => {
+  respond = () => ({ message: "sent" });
+  await auth.requestPasswordRecovery(" me@example.com ");
+  await auth.resendVerification("me@example.com");
+  assert.deepEqual(requests.map((request) => request.url), ["/auth/password-recovery", "/auth/verify-email/resend"]);
+  assert.ok(requests.every((request) => JSON.parse(request.data).email === "me@example.com"));
 });
 
 test("only revoked current sessions and inactive accounts require sign-out", () => {

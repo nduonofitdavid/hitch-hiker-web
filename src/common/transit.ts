@@ -23,7 +23,12 @@ export const planTrip = async (origin: Endpoint, destination: Endpoint, mode: "t
   };
   const params = betweenStops ? { start_id: origin.id, end_id: destination.id, optimize_by: preference } : mode === "transit" ? { optimize_by: preference } : undefined;
   const { data } = await api.post<PlannedTrip>(path, payload, { params, headers: authorization(), signal });
-  if (!data.trip_id || !Array.isArray(data.route_blocks)) throw new Error("We couldn’t read this journey. Please try again.");
+  if (!data.trip_token || !Array.isArray(data.route_blocks)) throw new Error("We couldn’t read this journey. Please try again.");
+  return data;
+};
+
+export const acceptTrip = async (tripToken: string, signal?: AbortSignal) => {
+  const { data } = await api.post<StoredTrip>("/trip/accept", { trip_token: tripToken }, { headers: authorization(), signal });
   return data;
 };
 

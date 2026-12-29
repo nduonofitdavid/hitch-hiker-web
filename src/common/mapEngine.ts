@@ -10,6 +10,8 @@ type Layer = {
 };
 
 export interface LeafletMap {
+  attributionControl: { setPrefix: (prefix: string | false) => void };
+  getContainer: () => HTMLElement;
   setView: (coordinates: Coordinates, zoom: number, options?: Record<string, unknown>) => LeafletMap;
   getZoom: () => number;
   getSize: () => Point;

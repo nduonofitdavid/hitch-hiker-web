@@ -53,14 +53,12 @@ export interface RouteBlock {
   route?: { time: number; price: number; transport_modes: string[] | null } | null;
   route_geometry: Coordinates[];
   route_id?: string | null;
-  walking_segment_id?: string | null;
-  leg_type?: "ride" | "transfer_walk" | "access_walk" | "egress_walk";
   distance?: number | null;
   geometry_source: string;
 }
 
 export interface PlannedTrip {
-  trip_id: string;
+  trip_token: string;
   route_count: number;
   route_blocks: RouteBlock[];
 }

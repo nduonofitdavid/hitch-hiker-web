@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { BusFront, Check, ChevronLeft, ChevronRight, CirclePause, Database, LoaderCircle, MapPin, Pencil, Play, Plus, RefreshCw, Route, Search } from "lucide-react";
 import { apiErrorMessage } from "../../common/api";
 import { listAdminLookups, listAdminPlaces, listAdminRoutes, listAdminStops, saveAdminPlace, setAdminAvailability } from "../../common/adminCatalogue";
@@ -190,7 +190,6 @@ const AdminCatalogue = () => {
       <div><span className="eyebrow">City operations</span><h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">Catalogue</h1><p className="mt-2 max-w-xl text-sm leading-relaxed text-secondary-text">Keep boarding points, routes, and places useful and up to date.</p></div>
       <button type="button" disabled={lookupLoading || Boolean(lookupError)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-action px-4 text-sm font-semibold text-white hover:bg-action-hover disabled:opacity-50" onClick={() => openEditor({ kind: activeKind })}><Plus size={17} aria-hidden="true" />Add {singular[activeKind]}</button>
     </header>
-    <Link to="/admin/catalogue/walking-segments" className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-divider bg-surface px-4 text-xs font-medium text-primary">Manage reviewed walking transfers →</Link>
     <nav aria-label="Catalogue sections" className="mt-7 flex gap-1 overflow-x-auto border-b border-divider">{tabs.map(({ id, label, icon: Icon }) => <button type="button" key={id} aria-current={tab === id ? "page" : undefined} onClick={() => changeView(id)} className={`inline-flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-4 text-sm font-medium ${tab === id ? "border-primary text-primary" : "border-transparent text-secondary-text hover:text-primary"}`}><Icon size={17} strokeWidth={1.7} aria-hidden="true" />{label}</button>)}</nav>
     {lookupError && <div role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error-border bg-error-bg px-4 py-3 text-xs text-error-text"><p>Some catalogue options could not load. {lookupError}</p><button type="button" onClick={() => setLookupRevision((current) => current + 1)} className="inline-flex min-h-9 items-center gap-2 font-semibold"><RefreshCw size={14} aria-hidden="true" />Retry options</button></div>}
     {message && <p role="status" className="mt-5 flex items-start gap-2 rounded-xl bg-success-bg px-4 py-3 text-sm text-success-text"><Check size={17} className="mt-0.5 shrink-0" aria-hidden="true" />{message}</p>}

@@ -6,7 +6,7 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#111111" />
+    <meta name="theme-color" content="#000000" />
     <script>
       (() => {
         const system = window.matchMedia("(prefers-color-scheme: dark)");
@@ -17,7 +17,7 @@
           const root = document.documentElement;
           root.dataset.theme = dark ? "dark" : "light";
           root.style.colorScheme = root.dataset.theme;
-          document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#111111" : "#F4F6F5");
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#000000" : "#F4F6FA");
         };
         applyTheme();
         system.addEventListener("change", applyTheme); // phone theme changes while open
@@ -27,7 +27,7 @@
     <meta name="description" content="Plan a trip across Abuja with Hitch Hiker. Find public transport routes, compare estimated fares and travel times, and see where to board." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <title>Hitch Hiker — Plan a trip across Abuja</title>
   </head>
   <body>

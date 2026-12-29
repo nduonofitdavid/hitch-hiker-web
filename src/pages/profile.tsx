@@ -21,7 +21,7 @@ const Profile = () => {
   };
 
   return (
-    <section className="h-full overflow-y-auto px-5 py-7 tablet:px-10 tablet:py-10" aria-labelledby="settings-title">
+    <section className="h-full overflow-y-auto px-5 pt-7 pb-28 tablet:py-10 tablet:pr-10 tablet:pl-[140px]" aria-labelledby="settings-title">
       <div className="mx-auto max-w-[1120px]">
         <span className="eyebrow">Your account</span>
         <h1 id="settings-title" className="mt-3 text-4xl font-semibold tracking-[-0.05em]">Settings</h1>

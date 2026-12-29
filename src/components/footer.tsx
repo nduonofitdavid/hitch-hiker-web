@@ -1,69 +1,79 @@
-import { assets } from "../assets/assets";
+import type { ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
+
 import type { Feature } from "./featureDialog";
+import LogoMark from "./logoMark";
 
 const linkClass =
-  "inline-flex min-h-11 items-center text-sm text-white/60 transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "text-left text-[15px] leading-[1.21] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
-const Footer = ({
-  onOpenFeature,
-}: {
-  onOpenFeature: (feature: Feature) => void;
-}) => {
-  return (
-    <footer data-nav-theme="dark" className="bg-black text-white">
-      <div
-        className="
-          mx-auto flex w-full max-w-[1200px] flex-col gap-6
-          border-t border-white/10
-          px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-10
-          sm:px-8
-          md:flex-row md:items-center md:justify-between md:gap-10
-          lg:px-12
-        "
-      >
-        <div>
-          <div className="flex items-center gap-2">
-            <img src={assets.logoPlainWhite} alt="hitch hiker logo" width={30} />
-            <p className="text-base font-semibold tracking-[-0.02em]">
-              Hitch Hiker
-            </p>
-          </div>
-          <p className="mt-1 text-sm text-white/55">
-            Made for the everyday journey.
+const FooterColumn = ({ title, children }: { title: string; children: ReactNode }) => (
+  <nav aria-label={title} className="flex min-w-[130px] flex-col items-start gap-3.5">
+    <span className="text-[13px] leading-[1.21] font-semibold tracking-[.12em] text-white/60 uppercase">{title}</span>
+    {children}
+  </nav>
+);
+
+const ExternalLink = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a className={linkClass} href={href} target="_blank" rel="noreferrer">
+    {children}
+    <span className="sr-only"> (opens in a new tab)</span>
+  </a>
+);
+
+const Footer = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void }) => (
+  <footer
+    data-nav-theme="dark"
+    className="overflow-hidden rounded-t-[32px] bg-midnight px-8 pt-[72px] min-[521px]:rounded-t-[44px] min-[521px]:pt-24 pb-[max(36px,env(safe-area-inset-bottom))] font-body text-white"
+  >
+    <div className="landing-container flex flex-col gap-[72px]">
+      <a href="#top" aria-label="Hitch Hiker, back to top" className="flex items-center gap-[clamp(14px,2.2vw,30px)]">
+        <LogoMark className="block h-auto w-[clamp(64px,8.4vw,124px)] shrink-0" />
+        <span className="font-heading text-[clamp(46px,7.4vw,112px)] leading-[.95] font-semibold tracking-[-0.045em] whitespace-nowrap">
+          Hitch Hiker
+        </span>
+      </a>
+
+      <div className="flex flex-wrap justify-between gap-12">
+        <div className="flex max-w-[400px] flex-col gap-[22px]">
+          <p className="font-heading text-lg leading-[1.35] min-[521px]:text-2xl min-[521px]:leading-[1.35] font-medium tracking-[-0.015em]">
+            Step by step public transport directions for Nigerian cities.
+            Starting in Abuja.
           </p>
-        </div>
-
-        <nav
-          aria-label="Footer navigation"
-          className="-my-2 flex flex-wrap items-center gap-x-7"
-        >
-          <a
-            className={linkClass}
-            href="https://github.com/nduonofitdavid/hitch-hiker-web"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub<span className="sr-only"> (opens in a new tab)</span>
-          </a>
-          <a
-            className={linkClass}
-            href="https://www.openstreetmap.org/copyright"
-            target="_blank"
-            rel="noreferrer"
-          >
-            OpenStreetMap<span className="sr-only"> (opens in a new tab)</span>
-          </a>
           <button
             type="button"
-            className={linkClass}
-            onClick={() => onOpenFeature("privacy")}
+            onClick={() => onOpenFeature("planner")}
+            className="landing-button gap-2 self-start bg-white px-6 py-3.5 text-[15px] leading-[1.21] text-midnight focus-visible:outline-white"
           >
-            Privacy
+            Open app
+            <ArrowRight size={16} strokeWidth={2.4} className="text-hitch" aria-hidden="true" />
           </button>
-        </nav>
+        </div>
+
+        <div className="flex flex-wrap gap-14">
+          <FooterColumn title="Product">
+            <a className={linkClass} href="#how">How it works</a>
+            <a className={linkClass} href="#coverage">Coverage</a>
+            <a className={linkClass} href="#faq">FAQ</a>
+          </FooterColumn>
+          <FooterColumn title="Get involved">
+            <a className={linkClass} href="#contribute">Contribute</a>
+            <button type="button" className={linkClass} onClick={() => onOpenFeature("signup")}>Create an account</button>
+          </FooterColumn>
+          <FooterColumn title="Project">
+            <ExternalLink href="https://github.com/nduonofitdavid/hitch-hiker-web">GitHub</ExternalLink>
+            <ExternalLink href="https://www.openstreetmap.org/copyright">OpenStreetMap</ExternalLink>
+            <button type="button" className={linkClass} onClick={() => onOpenFeature("privacy")}>Privacy</button>
+          </FooterColumn>
+        </div>
       </div>
-    </footer>
-  );
-};
+
+      <div className="flex flex-wrap justify-between gap-4 border-t border-white/12 pt-7 text-sm leading-[1.21] text-white/60">
+        <span>© 2026 Hitch Hiker</span>
+        <span>Made for the everyday journey. Abuja, Nigeria.</span>
+      </div>
+    </div>
+  </footer>
+);
 
 export default Footer;

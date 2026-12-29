@@ -13,7 +13,7 @@ const AdminLayout = () => {
   const location = useLocation();
   const { signOut } = useAuth();
   const section = location.pathname.split("/")[2];
-  const title = location.pathname.endsWith("/walking-segments") ? "Walking transfers" : ({ reviews: "Reviews", catalogue: "Catalogue", activity: "Activity" } as Record<string, string>)[section] ?? "Overview";
+  const title = ({ reviews: "Reviews", catalogue: "Catalogue", activity: "Activity" } as Record<string, string>)[section] ?? "Overview";
 
   useLayoutEffect(() => {
     let active = true;

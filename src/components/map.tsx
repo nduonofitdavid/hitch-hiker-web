@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BusFront, Flag, LoaderCircle, LocateFixed, MapPin, Minus, Plus, RotateCcw } from "lucide-react";
+import { BusFront, LoaderCircle, LocateFixed, MapPin, Minus, Plus, RotateCcw } from "lucide-react";
 import { loadMapEngine } from "../common/mapEngine";
 import { getJourneyStops } from "../common/journeyStops";
 import { journeyLeg } from "../common/journeyLeg";
 import type { LeafletMap, MapEngine } from "../common/mapEngine";
 import type { Coordinates, MapSelection, Place, RouteBlock, TransitStop } from "../interfaces/transit";
-import BusStopIcon from "./busStopIcon";
-import { useTheme } from "../hooks/useTheme";
 
 type MapProps = {
   stops?: TransitStop[];
@@ -14,6 +12,8 @@ type MapProps = {
   selected?: MapSelection | null;
   onSelect?: (selection: MapSelection) => void;
   blocks?: RouteBlock[];
+  /** Called with the user's position after they ask to see it. */
+  onLocate?: (position: { latitude: number; longitude: number }) => void;
 };
 
 const EMPTY_STOPS: TransitStop[] = [];
@@ -22,8 +22,29 @@ const EMPTY_BLOCKS: RouteBlock[] = [];
 const ABUJA: Coordinates = [9.09, 7.42];
 const featured = /kubwa|berger|jabi|wuse|gwarinpa|mabushi|nyanya|area 1/i;
 
-const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, onSelect, blocks = EMPTY_BLOCKS }: MapProps) => {
-  const { resolvedTheme } = useTheme();
+const controlClass = "map-float app-icon-button tablet:size-11";
+const ROUTE = "#1A56E8";
+const WALK = "#596075";
+const HALO = "#FFFFFF";
+
+// How much of the map the panel covers: the bottom sheet on phones, the floating side panel otherwise.
+const coveredArea = (element: HTMLElement) => {
+  const styles = getComputedStyle(element);
+  const inset = (name: string) => parseFloat(styles.getPropertyValue(name)) || 0;
+  return window.matchMedia("(max-width: 759px)").matches
+    ? { left: 0, bottom: inset("--map-bottom-inset") }
+    : { left: inset("--map-left-inset"), bottom: 0 };
+};
+
+const Pin = ({ className, color }: { className: string; color: string }) => (
+  <svg viewBox="-18 -43 36 46" className={`map-pin ${className}`}>
+    <ellipse cx="0" cy="0" rx="7" ry="2.5" fill="#0A1230" opacity=".25" />
+    <path d="M0 0C-5 -8 -15 -14 -15 -25A15 15 0 0 1 15 -25C15 -14 5 -8 0 0Z" fill={color} stroke="#FFFFFF" strokeWidth="2.5" />
+    <circle cy="-24" r="6" fill="#FFFFFF" />
+  </svg>
+);
+
+const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, onSelect, blocks = EMPTY_BLOCKS, onLocate }: MapProps) => {
   const elementRef = useRef<HTMLDivElement>(null);
   const templatesRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
@@ -36,9 +57,9 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
   const [locationError, setLocationError] = useState("");
   const [tileError, setTileError] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [position, setPosition] = useState<Coordinates | null>(null);
   const [revision, setRevision] = useState(0);
   const journeyStops = useMemo(() => getJourneyStops(blocks), [blocks]);
-  const lastStop = journeyStops.reduce((last, stop) => Math.max(last, ...stop.orders), 0);
 
   useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
 
@@ -50,6 +71,7 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
         const engine = await loadMapEngine();
         if (cancelled || !elementRef.current) return;
         const map = engine.map(elementRef.current, { center: ABUJA, zoom: 12, zoomControl: false, scrollWheelZoom: true });
+        map.attributionControl.setPrefix(false);
         engine.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19, minZoom: 3, keepBuffer: 1, updateWhenIdle: true,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -76,8 +98,10 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
   useEffect(() => {
     const map = mapRef.current;
     const engine = engineRef.current;
-    if (!ready || !map || !engine || blocks.length) return;
+    if (!ready || !map || !engine) return;
     const layer = engine.layerGroup().addTo(map);
+    // Beside a route, the other stops shrink back, and the route's own stops are drawn with it.
+    const onRoute = new Set(journeyStops.map((stop) => stop.coordinates.join()));
     const draw = () => {
       layer.clearLayers();
       const cells = new Set<string>();
@@ -87,20 +111,21 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
       ].sort((a, b) => Number(selected?.id === b.id) - Number(selected?.id === a.id) || Number(featured.test(b.name)) - Number(featured.test(a.name)));
       items.forEach((item) => {
         const coordinates: Coordinates = [item.latitude, item.longitude];
-        if (!map.getBounds().contains(coordinates)) return;
+        if (onRoute.has(coordinates.join()) || !map.getBounds().contains(coordinates)) return;
         const point = map.latLngToContainerPoint(coordinates);
         const cell = `${Math.floor(point.x / 48)}:${Math.floor(point.y / 52)}`;
         
         if (cells.has(cell) && selected?.id !== item.id) return;
         cells.add(cell);
         const active = selected?.id === item.id && selected.kind === item.kind;
-        const template = templatesRef.current?.querySelector(item.kind === "stop" ? ".bus-stop-sign" : ".place-map-pin");
+        const template = templatesRef.current?.querySelector(item.kind === "stop" ? ".map-stop" : ".map-place");
         
         if (!template) return;
         const html = template.cloneNode(true) as HTMLElement;
         html.classList.toggle("is-selected", active);
+        html.classList.toggle("is-small", onRoute.size > 0);
         const marker = engine.marker(coordinates, {
-          icon: engine.divIcon({ html, className: "transit-map-marker", iconSize: item.kind === "stop" ? [44, 44] : [44, 52], iconAnchor: item.kind === "stop" ? [22, 38] : [22, 48], tooltipAnchor: item.kind === "stop" ? [0, -35] : [0, -43] }),
+          icon: engine.divIcon({ html, className: "transit-map-marker", iconSize: [44, 44], iconAnchor: [22, 22], tooltipAnchor: [0, active ? -20 : -13] }),
           title: item.name, alt: item.name, keyboard: true, zIndexOffset: active ? 1000 : 0,
         });
         
@@ -115,12 +140,19 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
     draw();
     map.on("moveend zoomend", draw);
     return () => { map.off("moveend zoomend", draw); layer.clearLayers(); layer.remove(); };
-  }, [ready, stops, places, selected, blocks.length]);
+  }, [ready, stops, places, selected, journeyStops]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || fittedRef.current || blocks.length || selected || !stops.length && !places.length) return;
-    map.fitBounds([...stops, ...places].map((item) => [item.latitude, item.longitude]), { padding: [45, 45], maxZoom: 13, animate: false });
+    const { left, bottom } = coveredArea(map.getContainer());
+    map.fitBounds([...stops, ...places].map((item) => [item.latitude, item.longitude]), { paddingTopLeft: [left + 45, bottom ? 90 : 45], paddingBottomRight: [bottom ? 45 : 80, bottom + 30], maxZoom: 13, animate: false });
+    // A phone fits the whole city only by zooming too far out to read, so open on the middle of it instead.
+    if (bottom && map.getZoom() < 12) {
+      const middle = (key: "latitude" | "longitude") => [...stops, ...places].reduce((sum, item) => sum + item[key], 0) / (stops.length + places.length);
+      map.setView([middle("latitude"), middle("longitude")], 12, { animate: false });
+      map.panBy([0, bottom / 2], { animate: false });
+    }
     fittedRef.current = true;
   }, [ready, stops, places, blocks.length, selected]);
 
@@ -134,7 +166,9 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
     
     if (!item) return;
     map.setView([item.latitude, item.longitude], Math.max(map.getZoom(), 15), { animate: false });
-    if (window.matchMedia("(max-width: 759px)").matches) map.panBy([0, map.getSize().y * 0.18], { animate: false });
+    // Centre it in the part of the map the panel leaves free.
+    const { left, bottom } = coveredArea(map.getContainer());
+    map.panBy([-left / 2, bottom / 2], { animate: false });
     selectionRef.current = key;
   }, [ready, selected, stops, places]);
 
@@ -145,44 +179,60 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
     if (!ready || !map || !engine || !elementRef.current || !blocks.length) return;
     const layer = engine.layerGroup().addTo(map);
     const allPoints: Coordinates[] = journeyStops.map((stop) => stop.coordinates);
-    const colors = getComputedStyle(elementRef.current);
-    const routeColor = colors.getPropertyValue("--map-route-color").trim();
-    const walkingColor = colors.getPropertyValue("--map-walking-color").trim();
-    const haloColor = colors.getPropertyValue("--map-route-halo").trim();
     blocks.forEach((block) => {
       if (block.route_geometry.length < 2) return;
       const walk = journeyLeg(block).walking;
-      engine.polyline(block.route_geometry, { color: haloColor, weight: 9, opacity: 0.9 }).addTo(layer);
-      engine.polyline(block.route_geometry, { color: walk ? walkingColor : routeColor, weight: walk ? 4 : 5, dashArray: walk ? "5 8" : undefined, lineCap: "round" }).addTo(layer);
+      engine.polyline(block.route_geometry, { color: HALO, weight: 10 }).addTo(layer);
+      engine.polyline(block.route_geometry, { color: walk ? WALK : ROUTE, weight: walk ? 4 : 6, dashArray: walk ? "5 8" : undefined, lineCap: "round" }).addTo(layer);
       allPoints.push(...block.route_geometry);
     });
     journeyStops.forEach((stop) => {
-      const template = templatesRef.current?.querySelector(stop.isOrigin ? ".journey-origin" : stop.isDestination ? ".journey-destination" : ".journey-intermediate");
+      const template = templatesRef.current?.querySelector(stop.isOrigin ? ".map-start" : stop.isDestination ? ".map-end" : ".map-stopover");
       if (!template) return;
       const html = template.cloneNode(true) as HTMLElement;
-      const number = html.querySelector(".journey-stop-number");
-      if (number) number.textContent = stop.orders.join(", ");
       const position = stop.isOrigin && stop.isDestination ? "Start and finish" : stop.isOrigin ? "Start" : stop.isDestination ? "Finish" : "Stop";
       const title = `${stop.orders.join(", ")} · ${stop.name} (${position.toLowerCase()})`;
       const label = document.createElement("span");
       label.textContent = title;
       engine.marker(stop.coordinates, {
-        icon: engine.divIcon({ html, className: "transit-map-marker", iconSize: [52, 44], iconAnchor: [26, 22], tooltipAnchor: [0, -18] }),
+        icon: engine.divIcon(stop.isOrigin || stop.isDestination
+          ? { html, className: "transit-map-marker", iconSize: [36, 46], iconAnchor: [18, 43], tooltipAnchor: [0, -40] }
+          : { html, className: "transit-map-marker", iconSize: [44, 44], iconAnchor: [22, 22], tooltipAnchor: [0, -8] }),
         title, alt: title, keyboard: true, zIndexOffset: stop.isOrigin || stop.isDestination ? 2200 : 2000,
       }).bindTooltip(label, { direction: "top", className: "transit-map-label" }).addTo(layer);
     });
     if (allPoints.length) {
-      map.fitBounds(allPoints, { paddingTopLeft: [35, 65], paddingBottomRight: [35, window.matchMedia("(max-width: 759px)").matches ? map.getSize().y * 0.5 : 35], maxZoom: 15, animate: false });
+      const { left, bottom } = coveredArea(elementRef.current);
+      map.fitBounds(allPoints, { paddingTopLeft: [left + 50, bottom ? 90 : 70], paddingBottomRight: [bottom ? 30 : 90, bottom + 34], maxZoom: 15, animate: false });
     }
     return () => { layer.clearLayers(); layer.remove(); };
-  }, [ready, blocks, journeyStops, resolvedTheme]);
+  }, [ready, blocks, journeyStops]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const engine = engineRef.current;
+    const template = templatesRef.current?.querySelector(".map-you");
+    if (!ready || !map || !engine || !template || !position) return;
+    const marker = engine.marker(position, {
+      icon: engine.divIcon({ html: template.cloneNode(true), className: "transit-map-marker", iconSize: [52, 52], iconAnchor: [26, 26] }),
+      title: "You are here", alt: "You are here", keyboard: false, zIndexOffset: 1500,
+    }).addTo(map);
+    return () => marker.remove();
+  }, [ready, position]);
 
   const locate = () => {
     if (!navigator.geolocation) { setLocationError("Location isn’t available in this browser."); return; }
     setLocating(true);
     setLocationError("");
     navigator.geolocation.getCurrentPosition(({ coords }) => {
-      mapRef.current?.setView([coords.latitude, coords.longitude], 16);
+      const map = mapRef.current;
+      if (map) {
+        const { left, bottom } = coveredArea(map.getContainer());
+        map.setView([coords.latitude, coords.longitude], 16, { animate: false });
+        map.panBy([-left / 2, bottom / 2], { animate: false });
+      }
+      setPosition([coords.latitude, coords.longitude]);
+      onLocate?.({ latitude: coords.latitude, longitude: coords.longitude });
       setLocating(false);
     }, () => { setLocating(false); setLocationError("We couldn’t access your location. You can still search for a stop."); }, { timeout: 10000 });
   };
@@ -190,25 +240,24 @@ const MapView = ({ stops = EMPTY_STOPS, places = EMPTY_PLACES, selected = null, 
   return (
     <div className="transit-map relative isolate h-full min-h-0 w-full bg-map-land" role="region" aria-label="Interactive map of Abuja">
       <div ref={templatesRef} hidden aria-hidden="true">
-        <BusStopIcon />
-        <span className="place-map-pin"><MapPin size={21} strokeWidth={1.7} /></span>
-        <span className="journey-stop-marker journey-origin"><MapPin size={15} /><span className="journey-stop-number" /></span>
-        <span className="journey-stop-marker journey-intermediate"><BusFront size={15} /><span className="journey-stop-number" /></span>
-        <span className="journey-stop-marker journey-destination"><Flag size={15} /><span className="journey-stop-number" /></span>
+        <span className="map-point map-stop"><BusFront size={13} strokeWidth={2.4} /></span>
+        <span className="map-point map-place"><MapPin size={13} strokeWidth={2.4} /></span>
+        <Pin className="map-start" color="#1B9356" />
+        <span className="map-stopover" />
+        <Pin className="map-end" color="#E5484D" />
+        <span className="map-you" />
       </div>
       <div ref={elementRef} className="absolute inset-0 z-0 h-full w-full" />
-      {!ready && <div className="absolute inset-0 z-10 grid grid-rows-[60%_40%] place-items-center bg-map-land px-8 text-center tablet:grid-rows-1">
+      {!ready && <div className="absolute inset-0 z-10 grid grid-rows-[40%_60%] place-items-center bg-map-land px-8 text-center tablet:grid-rows-1 tablet:pl-(--map-left-inset)">
         {error ? <div><p className="max-w-xs text-sm leading-relaxed text-secondary-text" role="alert">{error}</p><button className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary" onClick={() => { setError(""); setRevision((value) => value + 1); }}><RotateCcw size={16} aria-hidden="true" />Try again</button></div> : <p className="flex items-center gap-2 text-sm text-secondary-text" role="status"><LoaderCircle size={18} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />Opening the map…</p>}
       </div>}
-      <div className="absolute top-4 right-4 z-20 flex flex-col gap-2 tablet:top-5 tablet:right-5">
-        <div className="overflow-hidden rounded-xl border border-divider bg-surface shadow-sm">
-          <button className="grid size-11 place-items-center hover:bg-page" aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn()}><Plus size={19} aria-hidden="true" /></button>
-          <button className="grid size-11 place-items-center border-t border-divider hover:bg-page" aria-label="Zoom out" onClick={() => mapRef.current?.zoomOut()}><Minus size={19} aria-hidden="true" /></button>
-        </div>
-        <button className="grid size-11 place-items-center rounded-xl border border-divider bg-surface text-primary shadow-sm hover:bg-page disabled:opacity-60" aria-label="Show my location" disabled={locating || !ready} onClick={locate}>{locating ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <LocateFixed size={20} aria-hidden="true" />}</button>
+      {/* Phones zoom by pinching, so only the location button shows there, and only beside a map with room for it. */}
+      <div className="absolute top-[72px] right-4 z-20 flex flex-col gap-2 max-tablet:in-data-[sheet=journey]:top-4 max-tablet:in-data-[sheet=places]:hidden max-tablet:in-data-[sheet=point]:hidden tablet:top-5 tablet:right-5">
+        <button className={`${controlClass} max-tablet:hidden`} aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn()}><Plus size={18} aria-hidden="true" /></button>
+        <button className={`${controlClass} max-tablet:hidden`} aria-label="Zoom out" onClick={() => mapRef.current?.zoomOut()}><Minus size={18} aria-hidden="true" /></button>
+        <button className={`${controlClass} text-primary! disabled:opacity-60`} aria-label="Show my location" disabled={locating || !ready} onClick={locate}>{locating ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <LocateFixed size={19} aria-hidden="true" />}</button>
       </div>
-      {ready && lastStop > 0 && <p className="pointer-events-none absolute bottom-[calc(var(--mobile-panel-height,0px)_+_16px)] left-4 z-10 max-w-[calc(100%_-_88px)] rounded-lg border border-divider bg-surface/95 px-3 py-2 text-xs text-secondary-text shadow-sm tablet:bottom-5 tablet:left-5"><span className="font-semibold text-primary">{lastStop > 1 ? `Stops 1–${lastStop}` : "Journey stop 1"}</span><span className="ml-2">Follow the numbers</span></p>}
-      {(locationError || tileError) && <p role="alert" className="absolute top-[145px] right-4 left-4 z-20 rounded-xl border border-divider bg-surface p-3 text-xs leading-relaxed text-secondary-text tablet:top-4 tablet:right-[72px] tablet:left-auto tablet:max-w-xs">{locationError || "Map tiles couldn’t load. Stops and routes are still available."}</p>}
+      {(locationError || tileError) && <p role="alert" className="absolute top-[120px] right-4 left-4 z-20 rounded-2xl bg-surface p-3 text-xs leading-relaxed text-secondary-text shadow-[0_2px_10px_rgba(10,18,48,.16)] tablet:top-5 tablet:right-[78px] tablet:left-auto tablet:max-w-xs">{locationError || "Map tiles couldn’t load. Stops and routes are still available."}</p>}
     </div>
   );
 };
