@@ -2,7 +2,7 @@ import { MapPin } from "lucide-react";
 
 import type { Feature } from "./featureDialog";
 import Cityscape from "./cityscape";
-import Padi from "./padi";
+import Padi from "../brand/padi";
 import TripSearch from "./tripSearch";
 
 const Hero = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void }) => (

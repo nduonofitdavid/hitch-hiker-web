@@ -8,7 +8,7 @@ import { sameSpot } from "../common/savedSpots";
 import type { Endpoint } from "../interfaces/transit";
 import CatalogueRow from "../components/catalogueRow";
 import MapWorkspace from "../components/mapWorkspace";
-import Padi from "../components/padi";
+import Padi from "../brand/padi";
 import PointDetails from "../components/pointDetails";
 import RequestState from "../components/requestState";
 import SearchBar from "../components/searchbar";

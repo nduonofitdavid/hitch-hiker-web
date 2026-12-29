@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { ArrowRight, MapPinPlusInside, Route, ShieldCheck } from "lucide-react";
 
 import type { Feature } from "./featureDialog";
-import Padi from "./padi";
+import Padi from "../brand/padi";
 import useAuth from "../hooks/useAuth";
 
 const steps = [

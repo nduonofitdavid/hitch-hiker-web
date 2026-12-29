@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Check, Clock3, RotateCcw, Wallet } from "lucide-react";
 import IconTile, { type TileTone } from "./iconTile";
-import Padi from "./padi";
+import Padi from "../brand/padi";
 import { Distance } from "./travelIcons";
 import { apiErrorMessage, getUserStats } from "../common/transit";
 import { formatDistance, formatDuration, formatFare } from "../common/format";

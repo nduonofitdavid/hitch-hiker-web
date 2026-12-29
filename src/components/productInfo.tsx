@@ -1,6 +1,6 @@
-import plannerPhone from "../assets/images/landing/phone-planner.webp";
-import routePhone from "../assets/images/landing/phone-route.webp";
-import tripsPhone from "../assets/images/landing/phone-trips.webp";
+import plannerPhone from "../brand/screenshots/phone-planner.webp";
+import routePhone from "../brand/screenshots/phone-route.webp";
+import tripsPhone from "../brand/screenshots/phone-trips.webp";
 
 // Below the desktop breakpoint the cards stack over each other while scrolling,
 // each one resting a little lower than the last.

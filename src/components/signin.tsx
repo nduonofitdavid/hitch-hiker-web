@@ -6,8 +6,8 @@ import googleIcon from "../assets/icons/google.svg";
 import { authErrorMessage, resendVerification, startGoogleSignIn } from "../common/auth";
 import useAuth from "../hooks/useAuth";
 import AuthField from "./authField";
-import LogoMark from "./logoMark";
-import Padi from "./padi";
+import LogoMark from "../brand/logoMark";
+import Padi from "../brand/padi";
 import PasswordRecovery from "./passwordRecovery";
 
 type SignInProps = {

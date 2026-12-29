@@ -1,3 +1,4 @@
+// Reserved branding, not under the Apache License: see BRANDING.md.
 import { useState, type ReactNode } from "react";
 
 type PadiTone = "blue" | "sky" | "midnight" | "white" | "cream" | "red" | "green" | "yellow" | "orange" | "purple";
@@ -173,7 +174,7 @@ const WavingArm = ({ jump }: { jump: boolean }) => (
 
 /*
  * Padi, the Hitch Hiker mascot. Decorative, so it is hidden from assistive
- * technology. Still copies of the poses live in src/assets/mascots.
+ * technology. Still copies of the poses live in src/brand/mascots.
  */
 const Padi = ({ width, tone = "blue", pose = "stand", eyes = "default", gear = "none", motion = "blink", jump = false }: PadiProps) => {
   // Each Padi blinks at its own moment.

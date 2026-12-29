@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
 import type { Feature } from "./featureDialog";
-import LogoMark from "./logoMark";
+import LogoMark from "../brand/logoMark";
 
 const linkClass =
   "text-left text-[15px] leading-[1.21] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";

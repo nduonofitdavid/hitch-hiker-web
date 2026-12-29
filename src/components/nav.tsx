@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 import type { Feature } from "./featureDialog";
 import useAuth from "../hooks/useAuth";
-import LogoMark from "./logoMark";
+import LogoMark from "../brand/logoMark";
 import ProfileMenu from "./profileMenu";
 
 type Theme = "dark" | "light";

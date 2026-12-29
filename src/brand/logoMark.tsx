@@ -1,3 +1,4 @@
+// Reserved branding, not under the Apache License: see BRANDING.md.
 // The brand mark, drawn in the surrounding text colour.
 const LogoMark = ({ className = "" }: { className?: string }) => (
   <svg viewBox="0 0 316 228" fill="currentColor" className={className} aria-hidden="true">
