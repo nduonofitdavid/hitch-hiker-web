@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router";
 
 import type { Feature } from "./featureDialog";
 import LogoMark from "../brand/logoMark";
@@ -52,18 +53,21 @@ const Footer = ({ onOpenFeature }: { onOpenFeature: (feature: Feature) => void }
 
         <div className="flex flex-wrap gap-14">
           <FooterColumn title="Product">
-            <a className={linkClass} href="#how">How it works</a>
-            <a className={linkClass} href="#coverage">Coverage</a>
-            <a className={linkClass} href="#faq">FAQ</a>
+            <a className={linkClass} href="/#how">How it works</a>
+            <a className={linkClass} href="/#coverage">Coverage</a>
+            <a className={linkClass} href="/#faq">FAQ</a>
           </FooterColumn>
           <FooterColumn title="Get involved">
-            <a className={linkClass} href="#contribute">Contribute</a>
+            <a className={linkClass} href="/#contribute">Contribute</a>
             <button type="button" className={linkClass} onClick={() => onOpenFeature("signup")}>Create an account</button>
           </FooterColumn>
           <FooterColumn title="Project">
             <ExternalLink href="https://github.com/nduonofitdavid/hitch-hiker-web">GitHub</ExternalLink>
             <ExternalLink href="https://www.openstreetmap.org/copyright">OpenStreetMap</ExternalLink>
-            <button type="button" className={linkClass} onClick={() => onOpenFeature("privacy")}>Privacy</button>
+          </FooterColumn>
+          <FooterColumn title="Legal">
+            <Link className={linkClass} to="/privacy">Privacy Policy</Link>
+            <Link className={linkClass} to="/terms">Terms of Service</Link>
           </FooterColumn>
         </div>
       </div>
