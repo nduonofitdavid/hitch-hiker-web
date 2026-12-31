@@ -6,7 +6,6 @@ import {Analytics} from "@vercel/analytics/react";
 // components
 import Nav from "./components/nav";
 import DashboardRoute from "./components/dashboardRoute";
-import FeatureDialog from "./components/featureDialog";
 import type { Feature } from "./components/featureDialog";
 import SignIn from "./components/signin";
 import useAuth from "./hooks/useAuth";
@@ -22,6 +21,8 @@ const Contribute = lazy(() => import("./pages/contribute"));
 const ResetPassword = lazy(() => import("./pages/resetPassword"));
 const VerifyEmail = lazy(() => import("./pages/verifyEmail"));
 const GoogleCallback = lazy(() => import("./pages/googleCallback"));
+const Privacy = lazy(() => import("./pages/privacy"));
+const Terms = lazy(() => import("./pages/terms"));
 const Unauthorized = lazy(() => import("./pages/unauthorized"));
 const NotFound = lazy(() => import("./pages/notfound"));
 
@@ -34,6 +35,12 @@ const AdminDashboard = lazy(() => import("./pages/admin/adminDashboard"));
 const AdminModeration = lazy(() => import("./pages/admin/adminModeration"));
 const AdminCatalogue = lazy(() => import("./pages/admin/adminCatalogue"));
 const AdminActivity = lazy(() => import("./pages/admin/adminActivity"));
+
+// Password reset, email verification and Google sign-in put one-time secrets in
+// the query string, so analytics only ever sees the path.
+const withoutQuery = <T extends { url: string }>(event: T): T => ({ ...event, url: event.url.split(/[?#]/)[0] });
+
+const legalFallback = <div data-nav-theme="dark" className="min-h-dvh bg-hitch" role="status"><span className="sr-only">Opening this page…</span></div>;
 
 const AccountError = ({ unauthorized = false }: { unauthorized?: boolean }) => {
   const { user, isLoading } = useAuth();
@@ -88,9 +95,11 @@ const App = () => {
     <>
       <Toaster />
       <OfflineBanner />
-      {!isAdminRoute && !isDashboard && (pathname === "/" || pathname === "/reset-password" || !user) && <Nav onOpenFeature={openFeature} />}
+      {!isAdminRoute && !isDashboard && (["/", "/reset-password", "/privacy", "/terms"].includes(pathname) || !user) && <Nav onOpenFeature={openFeature} />}
       <Routes>
         <Route path="/" element={<Landing onOpenFeature={openFeature} />} />
+        <Route path="/privacy" element={<Suspense fallback={legalFallback}><Privacy onOpenFeature={openFeature} /></Suspense>} />
+        <Route path="/terms" element={<Suspense fallback={legalFallback}><Terms onOpenFeature={openFeature} /></Suspense>} />
         <Route path="/reset-password" element={<Suspense fallback={<div className="grid min-h-dvh place-items-center text-sm text-secondary-text" role="status">Opening password reset…</div>}><ResetPassword /></Suspense>} />
         <Route path="/verify-email" element={<Suspense fallback={<div className="grid min-h-dvh place-items-center text-sm text-secondary-text" role="status">Opening email verification…</div>}><VerifyEmail /></Suspense>} />
         <Route path="/auth/google/callback" element={<Suspense fallback={<div className="grid min-h-dvh place-items-center text-sm text-secondary-text" role="status">Finishing sign-in…</div>}><GoogleCallback /></Suspense>} />
@@ -121,10 +130,9 @@ const App = () => {
         </Route>
         <Route path="*" element={<AccountError />} />
       </Routes>
-      <FeatureDialog feature={!showAuthScreen && feature === "privacy" ? feature : null} onClose={() => setFeature(null)} />
       {showAuthScreen && <SignIn mode={authMode} onClose={closeAuth} onSuccess={finishAuth} onChangeMode={setFeature} />}
       <ReloadPrompt />
-      <Analytics />
+      <Analytics beforeSend={withoutQuery} />
     </>
   )
 }

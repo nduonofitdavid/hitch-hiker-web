@@ -19,6 +19,11 @@ const faqs = [
     answer:
       "Create an account and register as a contributor when you sign up. Then share stops, routes, fares or corrections from your own journeys.",
   },
+  {
+    question: "Why do I need an account?",
+    answer:
+      "Your account keeps your trips and contributions together. If you sign in with Google, we use your name, email and Google account ID only to create your account, sign you in and contact you about it.",
+  },
 ] as const;
 
 const Faq = () => {

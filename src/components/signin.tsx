@@ -380,6 +380,15 @@ const SignIn = ({ mode, onClose, onSuccess, onChangeMode }: SignInProps) => {
               </>
             )}
 
+            {!inboxEmail && !isRecovering && (
+              <p className="mt-[18px] text-center text-[13px] leading-[1.6] text-midnight/72">
+                By continuing, you agree to our{" "}
+                <a href="/terms" target="_blank" rel="noreferrer" className={linkClass}>Terms of Service<span className="sr-only"> (opens in a new tab)</span></a>{" "}
+                and acknowledge our{" "}
+                <a href="/privacy" target="_blank" rel="noreferrer" className={linkClass}>Privacy Policy<span className="sr-only"> (opens in a new tab)</span></a>.
+              </p>
+            )}
+
             <p className="mt-[18px] text-center text-[15px] leading-[1.75] text-midnight/72">
               {inboxEmail || isRecovering ? (
                 <button type="button" className={`inline-flex items-center gap-2 ${linkClass}`} disabled={isSubmitting} onClick={backToSignIn}>
